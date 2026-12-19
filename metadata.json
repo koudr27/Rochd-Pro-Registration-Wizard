@@ -1,0 +1,6 @@
+{
+  "name": "Rochd Pro",
+  "description": "École de formation professionnelle agréée par l'État à Vieux Kouba, Alger — site vitrine, galerie d'activités et système d'inscription en ligne FR/AR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

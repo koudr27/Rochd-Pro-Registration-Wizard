@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rochd Pro | École de formation professionnelle agréée par l'État – Alger</title>
+<meta name="description" content="Rochd Pro, école de formation professionnelle agréée par l'État à Vieux Kouba, Alger. +18 ans d'expérience, +65 000 participants formés.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Cairo:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --orange:#E94B16; --orange-2:#FF8A3D; --navy:#1E2132; --navy-2:#141726; --ice:#F0F5FF; --white:#fff;
+  --muted:rgba(255,255,255,.66); --line:rgba(255,255,255,.12);
+  --r-lg:24px; --r-md:16px; --r-sm:10px;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Sora',system-ui,sans-serif;background:var(--navy-2);color:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html[dir="rtl"] body{font-family:'Cairo','Sora',sans-serif}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+
+/* ---------- NAV ---------- */
+.nav{position:fixed;inset:16px 0 auto 0;z-index:50;display:flex;justify-content:center;padding:0 16px;pointer-events:none}
+.nav-inner{pointer-events:auto;display:flex;align-items:center;gap:28px;width:min(1240px,100%);padding:10px 14px 10px 20px;border-radius:999px;
+  background:rgba(20,23,38,.45);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  border:1px solid var(--line);transition:all .5s var(--ease)}
+.nav.scrolled .nav-inner{background:rgba(20,23,38,.82);box-shadow:0 18px 50px -20px rgba(0,0,0,.7);width:min(1100px,100%)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:18px}
+.brand img{width:38px;height:38px;border-radius:10px;object-fit:contain;background:#fff;padding:3px}
+.brand .logo-fallback{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--orange),var(--orange-2));display:grid;place-items:center;font-weight:800}
+.brand b{color:var(--orange-2)}
+.links{display:flex;gap:6px;margin-inline:auto}
+.links a{padding:9px 14px;border-radius:999px;font-size:14px;color:var(--muted);transition:.3s}
+.links a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{all:unset;cursor:pointer;font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;color:var(--muted);transition:.3s}
+.lang button.on{background:#fff;color:var(--navy)}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 15px 'Sora',sans-serif;padding:15px 26px;border-radius:var(--r-sm);cursor:pointer;border:1px solid transparent;transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .3s;will-change:transform}
+html[dir="rtl"] .btn{font-family:'Cairo',sans-serif}
+.btn-primary{background:linear-gradient(135deg,var(--orange),var(--orange-2));color:#fff;box-shadow:0 14px 34px -12px rgba(233,75,22,.75),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-primary:hover{box-shadow:0 20px 44px -10px rgba(233,75,22,.95),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-ghost{background:rgba(255,255,255,.06);border-color:var(--line);color:#fff;backdrop-filter:blur(8px)}
+.btn-ghost:hover{background:rgba(255,255,255,.13)}
+.btn svg{width:18px;height:18px;transition:transform .35s var(--ease)}
+.btn:hover svg{transform:translateX(4px)}
+html[dir="rtl"] .btn svg{transform:scaleX(-1)}
+html[dir="rtl"] .btn:hover svg{transform:scaleX(-1) translateX(4px)}
+.nav .btn{padding:11px 20px;font-size:14px}
+.burger{all:unset;display:none;cursor:pointer;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);place-items:center}
+.burger span{display:block;width:18px;height:2px;background:#fff;box-shadow:0 6px 0 #fff,0 -6px 0 #fff}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:130px 24px 150px;isolation:isolate;overflow:hidden;
+  background:radial-gradient(1200px 700px at 78% 20%,#2a2f4d 0%,transparent 60%),linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%)}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);z-index:-1;opacity:.55;animation:float 14s ease-in-out infinite}
+.orb.a{width:520px;height:520px;background:var(--orange);right:-120px;top:-100px;opacity:.38}
+.orb.b{width:420px;height:420px;background:#4a5bd5;left:-140px;bottom:-120px;opacity:.28;animation-delay:-5s}
+.orb.c{width:300px;height:300px;background:var(--orange-2);left:38%;top:55%;opacity:.14;animation-delay:-9s}
+@keyframes float{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(30px,-40px,0) scale(1.1)}}
+.grid-bg{position:absolute;inset:0;z-index:-1;opacity:.5;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000 20%,transparent 75%)}
+.grain{position:absolute;inset:0;z-index:-1;opacity:.07;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+.wrap{width:min(1240px,100%);margin:0 auto;display:grid;grid-template-columns:1.08fr .92fr;gap:64px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13px;color:var(--muted);margin-bottom:28px}
+.eyebrow i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange-2));font-style:normal;font-size:12px}
+.ar-tag{font-family:'Cairo',sans-serif;font-weight:700;font-size:20px;color:var(--orange-2);margin-bottom:14px;letter-spacing:.2px}
+h1{font-weight:700;font-size:clamp(38px,5.2vw,76px);line-height:1.02;letter-spacing:-.045em;text-wrap:balance}
+html[dir="rtl"] .ar-tag{display:none}
+.g2 b,.strip b{direction:ltr;unicode-bidi:isolate}
+html[dir="rtl"] h1{line-height:1.25;letter-spacing:0;font-size:clamp(36px,5.4vw,72px)}
+h1 .hl{background:linear-gradient(100deg,var(--orange) 0%,var(--orange-2) 60%,#ffd1a8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;white-space:nowrap}
+h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:-.05em;height:.09em;border-radius:99px;background:linear-gradient(90deg,var(--orange),transparent);transform:scaleX(0);transform-origin:left;animation:draw 1.2s .9s var(--ease) forwards}
+@keyframes draw{to{transform:scaleX(1)}}
+.lead{margin-top:26px;font-size:clamp(16px,1.35vw,19px);line-height:1.65;color:var(--muted);max-width:560px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
+.proof{display:flex;align-items:center;gap:16px;margin-top:44px}
+.avatars{display:flex}
+.avatars span{width:40px;height:40px;border-radius:50%;border:2px solid var(--navy);margin-inline-start:-10px;background:linear-gradient(135deg,#3b4170,#5c64a8);display:grid;place-items:center;font-size:11px;font-weight:700}
+.avatars span:first-child{margin-inline-start:0}
+.avatars span:nth-child(2){background:linear-gradient(135deg,var(--orange),var(--orange-2))}
+.proof p{font-size:14px;color:var(--muted);line-height:1.5}
+.proof strong{color:#fff;font-weight:600}
+
+/* collage */
+.stage{position:relative;height:clamp(460px,52vw,640px);perspective:1400px}
+.card-img{position:absolute;overflow:hidden;border-radius:var(--r-lg);border:1px solid rgba(255,255,255,.18);
+  background:linear-gradient(135deg,#2c3257,#1a1d33 55%,#3a2118);box-shadow:0 40px 80px -30px rgba(0,0,0,.8);transition:transform .6s var(--ease)}
+.card-img img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover}
+.card-img::after{content:"";position:absolute;z-index:2;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(20,23,38,.55));pointer-events:none}
+.card-img .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.28);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.c1{width:70%;height:52%;right:0;top:2%;transform:rotate(3deg);animation:bob 9s ease-in-out infinite}
+.c2{width:44%;height:40%;left:0;top:38%;transform:rotate(-5deg);animation:bob 11s -3s ease-in-out infinite;z-index:2}
+.c3{width:44%;height:34%;right:4%;bottom:0;transform:rotate(-2deg);animation:bob 10s -6s ease-in-out infinite;z-index:3}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -14px}}
+.glass{position:absolute;z-index:5;padding:14px 18px;border-radius:var(--r-md);background:rgba(20,23,38,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 50px -20px rgba(0,0,0,.7)}
+.g1{left:-2%;top:6%;display:flex;align-items:center;gap:12px;animation:bob 8s -2s ease-in-out infinite}
+.g1 .big{font-size:30px;font-weight:800;letter-spacing:-.03em;background:linear-gradient(135deg,var(--orange),var(--orange-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.g1 small,.g2 small{display:block;font-size:12px;color:var(--muted);line-height:1.35}
+.g2{right:-3%;top:52%;animation:bob 9s -5s ease-in-out infinite}
+.g2 .stars{color:#ffb547;letter-spacing:2px;font-size:14px}
+.g2 b{font-size:22px;font-weight:700}
+.g3{left:6%;bottom:6%;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;animation:bob 10s -1s ease-in-out infinite}
+.g3 .dot{width:10px;height:10px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+
+/* stats strip */
+.strip{position:absolute;left:0;right:0;margin-inline:auto;bottom:26px;width:min(1240px,calc(100% - 48px));display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r-md);background:rgba(20,23,38,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden}
+.strip div{padding:18px 24px;border-inline-end:1px solid var(--line)}
+.strip div:last-child{border:0}
+.strip b{display:block;font-size:clamp(22px,2.4vw,32px);font-weight:700;letter-spacing:-.03em}
+.strip b em{font-style:normal;color:var(--orange-2)}
+.strip div>span{font-size:12.5px;color:var(--muted)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);filter:blur(6px);animation:rv .9s var(--ease) forwards}
+@keyframes rv{to{opacity:1;transform:none;filter:none}}
+.d1{animation-delay:.05s}.d2{animation-delay:.15s}.d3{animation-delay:.28s}.d4{animation-delay:.42s}.d5{animation-delay:.56s}.d6{animation-delay:.7s}
+.stage .card-img,.stage .glass{opacity:0;animation-fill-mode:both}
+.stage.in .card-img,.stage.in .glass{opacity:1;transition:opacity 1s .3s}
+
+/* mobile menu */
+.mobile{position:fixed;inset:0;z-index:40;background:rgba(20,23,38,.97);display:none;flex-direction:column;justify-content:center;gap:8px;padding:0 32px}
+.mobile.open{display:flex}
+.mobile a{font-size:32px;font-weight:600;padding:10px 0;border-bottom:1px solid var(--line)}
+
+@media (max-width:980px){
+  .links,.nav .btn{display:none}
+  .burger{display:grid;margin-inline-start:auto}
+  .wrap{grid-template-columns:1fr;gap:40px}
+  .hero{padding:130px 20px 200px}
+  .stage{height:420px}
+  .strip{grid-template-columns:repeat(2,1fr);bottom:16px}
+  .strip div:nth-child(2){border-inline-end:0}
+  .strip div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .strip div{padding:14px 18px}
+}
+@media (max-width:560px){
+  .btn{width:100%;justify-content:center}
+  .g2{right:0}.g1{left:0}
+  .hero{padding-bottom:230px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none;filter:none}.stage .card-img,.stage .glass{opacity:1}}
+
+/* ---------- VIDEO SHORTS SECTION ---------- */
+.videos{position:relative;background:var(--ice);color:var(--navy);padding:110px 0 120px;overflow:hidden}
+.videos::before{content:"";position:absolute;inset:0;background:radial-gradient(700px 360px at 85% 0%,rgba(233,75,22,.10),transparent 70%),radial-gradient(600px 320px at 0% 100%,rgba(74,91,213,.10),transparent 70%);pointer-events:none}
+.v-head{width:min(1240px,calc(100% - 48px));margin:0 auto 44px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;position:relative}
+.v-kicker{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-bottom:14px}
+.v-head h2{font-weight:700;font-size:clamp(30px,4vw,56px);letter-spacing:-.035em;line-height:1.05;max-width:680px;text-wrap:balance}
+.v-head h2 em{font-style:normal;color:var(--orange)}
+html[dir="rtl"] .v-head h2{letter-spacing:0;line-height:1.3}
+.v-nav{display:flex;gap:10px}
+.v-nav button{all:unset;cursor:pointer;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid rgba(30,33,50,.12);box-shadow:0 10px 30px -14px rgba(18,43,70,.35);transition:.35s var(--ease)}
+.v-nav button:hover{background:var(--navy);color:#fff;transform:translateY(-2px)}
+.v-nav svg{width:20px;height:20px}
+html[dir="rtl"] .v-nav svg{transform:scaleX(-1)}
+.v-track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px max(24px,calc((100% - 1240px)/2)) 40px;scrollbar-width:none;cursor:grab;position:relative;scroll-padding-inline:max(24px,calc((100% - 1240px)/2))}
+.v-track::-webkit-scrollbar{display:none}
+.v-track.drag{cursor:grabbing;scroll-snap-type:none}
+.vcard{position:relative;flex:0 0 clamp(220px,21vw,270px);aspect-ratio:9/16;border-radius:var(--r-lg);overflow:hidden;scroll-snap-align:start;background:linear-gradient(160deg,#2c3257,#1a1d33 55%,#3a2118);
+  border:1px solid rgba(30,33,50,.10);box-shadow:0 30px 60px -28px rgba(18,43,70,.55);transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.vcard:hover{transform:translateY(-8px);box-shadow:0 40px 70px -26px rgba(233,75,22,.45)}
+.vcard>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.vcard:hover>img{transform:scale(1.06)}
+.vcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,23,38,.25) 0%,transparent 35%,rgba(20,23,38,.78) 100%);pointer-events:none;transition:opacity .4s}
+.vcard.playing::after{opacity:0}
+.vbtn{all:unset;cursor:pointer;position:absolute;inset:0;z-index:2;display:grid;place-items:center}
+.vbtn .play{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--orange),var(--orange-2));box-shadow:0 14px 34px -8px rgba(233,75,22,.9),0 0 0 8px rgba(255,255,255,.16);transition:transform .4s var(--ease)}
+.vcard:hover .play{transform:scale(1.12)}
+.vbtn .play svg{width:26px;height:26px;margin-inline-start:3px}
+.vtag{position:absolute;z-index:3;inset:auto 16px 16px 16px;color:#fff;pointer-events:none}
+.vtag b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.vtag span{font-size:12px;color:rgba(255,255,255,.75)}
+.vcard iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:4;background:#000}
+.vbadge{position:absolute;z-index:3;top:14px;inset-inline-start:14px;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:600;color:#fff;background:rgba(20,23,38,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);pointer-events:none}
+@media (max-width:640px){.videos{padding:80px 0 90px}.vcard{flex-basis:66vw}.v-nav{display:none}}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <img src="logo.png" alt="Logo Rochd Pro" onerror="this.outerHTML='<span class=logo-fallback>R</span>'">
+      <span>Rochd <b>Pro</b></span>
+    </a>
+    <nav class="links">
+      <a href="#accueil" data-i="n1">Accueil</a>
+      <a href="#formations" data-i="n2">Formations</a>
+      <a href="#temoignages" data-i="n3">Témoignages</a>
+      <a href="#methode" data-i="n4">Méthode</a>
+      <a href="#contact" data-i="n5">Contact</a>
+    </nav>
+    <div class="lang"><button class="on" data-l="fr">FR</button><button data-l="ar">AR</button></div>
+    <a class="btn btn-primary" href="#contact" data-i="book">Réserver ma place</a>
+    <button class="burger" id="burger" aria-label="Menu"><span></span></button>
+  </div>
+</header>
+<div class="mobile" id="mobile">
+  <a href="#formations">Formations</a><a href="#temoignages">Témoignages</a><a href="#methode">Méthode</a><a href="#contact">Contact</a>
+</div>
+
+<section class="hero" id="accueil">
+  <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+  <div class="grid-bg"></div><div class="grain"></div>
+
+  <div class="wrap">
+    <div>
+      <div class="eyebrow rv d1"><i>✓</i><span data-i="eyebrow">École agréée par l'État · Vieux Kouba, Alger</span></div>
+      <p class="ar-tag rv d2" lang="ar" dir="rtl">التكوين المتميز في خدمة نجاحك</p>
+      <h1 class="rv d3"><span data-i="h1a">La formation d'excellence au service de votre</span> <span class="hl" data-i="h1b">réussite</span></h1>
+      <p class="lead rv d4" data-i="lead">Développement web, marketing digital, IA, bureautique, gestion et finance : des formations 100% pratiques, encadrées par des experts, en présentiel ou en ligne.</p>
+      <div class="cta rv d5">
+        <a class="btn btn-primary" href="#formations"><span data-i="cta1">Formations en ligne</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost" href="#formations"><span data-i="cta2">Formations en présentiel</span></a>
+      </div>
+      <div class="proof rv d6">
+        <div class="avatars"><span>AB</span><span>KM</span><span>SL</span><span>+</span></div>
+        <p><strong data-i="p1">+65 000 participants</strong><br><span data-i="p2">formés depuis 2007</span></p>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="card-img c1"><img src="hero-1.jpg" alt="Étudiants en formation à Rochd Pro" onerror="this.remove()"><div class="ph">hero-1.jpg</div></div>
+      <div class="card-img c2"><img src="hero-2.jpg" alt="Atelier pratique" onerror="this.remove()"><div class="ph">hero-2.jpg</div></div>
+      <div class="card-img c3"><img src="hero-3.jpg" alt="Formateur expert" onerror="this.remove()"><div class="ph">hero-3.jpg</div></div>
+      <div class="glass g1"><span class="big">+18</span><small data-i="g1">ans<br>d'expérience</small></div>
+      <div class="glass g2"><div class="stars">★★★★★</div><b>4,7 / 5</b><small data-i="g2">avis des apprenants</small></div>
+      <div class="glass g3"><span class="dot"></span><span data-i="g3">Inscriptions ouvertes</span></div>
+    </div>
+  </div>
+
+  <div class="strip rv d6">
+    <div><b data-count="65000">0</b><span data-i="s1">participants formés</span></div>
+    <div><b><span data-count="18">0</span><em>+</em></b><span data-i="s2">ans d'expérience</span></div>
+    <div><b><span data-count="96">0</span><em>%</em></b><span data-i="s3">maintien de session</span></div>
+    <div><b><span data-count="4.7" data-dec="1">0</span><em>/5</em></b><span data-i="s4">satisfaction apprenants</span></div>
+  </div>
+</section>
+
+
+<section class="videos" id="temoignages">
+  <div class="v-head">
+    <div>
+      <span class="v-kicker" data-i="vk">Témoignages</span>
+      <h2><span data-i="vh1">Nos étudiants en parlent</span> <em data-i="vh2">mieux que nous</em></h2>
+    </div>
+    <div class="v-nav">
+      <button id="vPrev" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+      <button id="vNext" aria-label="Suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <div class="v-track" id="vTrack"></div>
+</section>
+
+<script>
+/* nav scroll state */
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>30),{passive:true});
+
+/* mobile menu */
+const mob=document.getElementById('mobile');
+document.getElementById('burger').onclick=()=>mob.classList.toggle('open');
+mob.querySelectorAll('a').forEach(a=>a.onclick=()=>mob.classList.remove('open'));
+
+/* stage entrance + mouse parallax */
+const stage=document.getElementById('stage');
+requestAnimationFrame(()=>stage.classList.add('in'));
+if(matchMedia('(hover:hover)').matches){
+  const cards=[...stage.querySelectorAll('.card-img')];
+  const depth=[14,22,30];
+  addEventListener('mousemove',e=>{
+    const x=(e.clientX/innerWidth-.5), y=(e.clientY/innerHeight-.5);
+    cards.forEach((c,i)=>{c.style.marginLeft=(x*depth[i])+'px';c.style.marginTop=(y*depth[i])+'px'});
+  });
+}
+
+/* counters */
+const fmt=(n,d)=>d?n.toFixed(d).replace('.',','):Math.round(n).toLocaleString('fr-FR');
+document.querySelectorAll('[data-count]').forEach(el=>{
+  const end=parseFloat(el.dataset.count),dec=+el.dataset.dec||0,t0=performance.now()+700,dur=1800;
+  const tick=t=>{const p=Math.min(Math.max((t-t0)/dur,0),1),e=1-Math.pow(1-p,4);el.textContent=fmt(end*e,dec);if(p<1)requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+});
+
+/* magnetic primary buttons */
+document.querySelectorAll('.btn-primary').forEach(b=>{
+  b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.12}px,${(e.clientY-r.top-r.height/2)*.2}px)`});
+  b.addEventListener('mouseleave',()=>b.style.transform='');
+});
+
+
+/* ---- YouTube Shorts facade (loads the iframe only on click) ---- */
+const SHORTS=['DqPAOXeEgbY','9DuZfVdkcVE','5W-XcEwC-do','NJQ80PGn_7g','aYcB-_fjHVY','HxCH4WsSFgg','_XQJ4hMRzPI'];
+const vTrack=document.getElementById('vTrack');
+const playSVG='<svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>';
+SHORTS.forEach((id,i)=>{
+  const c=document.createElement('article');c.className='vcard';c.dataset.id=id;
+  c.innerHTML=`<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="Témoignage étudiant ${i+1}" loading="lazy" onerror="this.remove()">
+   <span class="vbadge">Témoignage</span>
+   <button class="vbtn" aria-label="Lire la vidéo">${'<span class="play">'+playSVG+'</span>'}</button>
+   <div class="vtag"><b>Parcours ${i+1}</b><span>Lire la vidéo</span></div>`;
+  vTrack.appendChild(c);
+});
+let current=null;
+function stopCurrent(){if(!current)return;current.classList.remove('playing');current.querySelector('iframe')?.remove();current.querySelector('.vbtn').style.display='';current.querySelector('.vtag').style.display='';current=null}
+vTrack.addEventListener('click',e=>{
+  if(moved>6)return;
+  const btn=e.target.closest('.vbtn');if(!btn)return;
+  const card=btn.closest('.vcard');stopCurrent();
+  const f=document.createElement('iframe');
+  f.src=`https://www.youtube-nocookie.com/embed/${card.dataset.id}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
+  f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title='Témoignage vidéo';
+  card.appendChild(f);card.classList.add('playing');btn.style.display='none';card.querySelector('.vtag').style.display='none';current=card;
+});
+/* arrows + drag to scroll */
+const step=()=>vTrack.querySelector('.vcard').offsetWidth+20;
+document.getElementById('vNext').onclick=()=>vTrack.scrollBy({left:step()*(document.dir==='rtl'?-1:1),behavior:'smooth'});
+document.getElementById('vPrev').onclick=()=>vTrack.scrollBy({left:-step()*(document.dir==='rtl'?-1:1),behavior:'smooth'});
+let down=false,sx=0,sl=0,moved=0;
+vTrack.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;moved=0;sx=e.clientX;sl=vTrack.scrollLeft});
+addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;moved=Math.abs(dx);if(moved>6)vTrack.classList.add('drag');vTrack.scrollLeft=sl-dx});
+addEventListener('pointerup',()=>{down=false;vTrack.classList.remove('drag');setTimeout(()=>moved=0,0)});
+
+/* FR / AR */
+const T={
+ fr:{n1:'Accueil',n2:'Formations',n3:'Témoignages',n4:'Méthode',n5:'Contact',book:'Réserver ma place',
+  eyebrow:"École agréée par l'État · Vieux Kouba, Alger",h1a:"La formation d'excellence au service de votre",h1b:'réussite',
+  lead:"Développement web, marketing digital, IA, bureautique, gestion et finance : des formations 100% pratiques, encadrées par des experts, en présentiel ou en ligne.",
+  cta1:'Formations en ligne',cta2:'Formations en présentiel',p1:'+65 000 participants',p2:'formés depuis 2007',
+  g1:"ans<br>d'expérience",g2:'avis des apprenants',g3:'Inscriptions ouvertes',
+  s1:'participants formés',s2:"ans d'expérience",s3:'maintien de session',s4:'satisfaction apprenants',vk:'Témoignages',vh1:'Nos étudiants en parlent',vh2:'mieux que nous'},
+ ar:{n1:'الرئيسية',n2:'التكوينات',n3:'الشهادات',n4:'المنهجية',n5:'اتصل بنا',book:'احجز مكانك',
+  eyebrow:'مدرسة معتمدة من الدولة · القبة القديمة، الجزائر',h1a:'التكوين المتميز في خدمة',h1b:'نجاحك',
+  lead:'تطوير الويب، التسويق الرقمي، الذكاء الاصطناعي، المكتبية، التسيير والمالية: تكوينات تطبيقية 100% يؤطرها خبراء، حضورياً أو عن بعد.',
+  cta1:'تكوينات عن بعد',cta2:'تكوينات حضورية',p1:'+65 000 متكوّن',p2:'منذ 2007',
+  g1:'سنة<br>من الخبرة',g2:'تقييم المتعلمين',g3:'التسجيلات مفتوحة',
+  s1:'متكوّن',s2:'سنة من الخبرة',s3:'استمرار في الدورة',s4:'رضا المتعلمين',vk:'الشهادات',vh1:'متكوّنونا يتحدثون عنا',vh2:'أفضل منا'}
+};
+document.querySelectorAll('.lang button').forEach(btn=>btn.onclick=()=>{
+  const l=btn.dataset.l;
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b===btn));
+  document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-i]').forEach(el=>{const v=T[l][el.dataset.i];if(v!==undefined)el.innerHTML=v});
+});
+</script>
+</body>
+</html>
