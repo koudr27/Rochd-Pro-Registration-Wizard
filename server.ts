@@ -154,6 +154,249 @@ async function seedPurchaseSettingsAndCategoriesAndMigrateParts(): Promise<void>
     console.error('[DB] LMS seed/migration error:', err instanceof Error ? err.message : err);
   }
 }
+
+async function seedFormationsAndCategories(): Promise<void> {
+  if (!pool) return;
+  try {
+    const defaultCategories = [
+      { slug: 'tech', nameFr: 'Tech & IA', nameAr: 'تطوير وذكاء اصطناعي', sortOrder: 1 },
+      { slug: 'design', nameFr: 'Design & Bureautique', nameAr: 'تصميم ومكتبية', sortOrder: 2 },
+      { slug: 'data', nameFr: 'Data & Finance', nameAr: 'بيانات ومالية', sortOrder: 3 },
+      { slug: 'metiers', nameFr: 'Gestion & Métiers', nameAr: 'تسيير ومهن', sortOrder: 4 }
+    ];
+
+    for (const cat of defaultCategories) {
+      await pool.query(
+        `INSERT INTO formation_categories (id, slug, name_fr, name_ar, sort_order)
+         VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (slug) DO NOTHING`,
+        [crypto.randomUUID(), cat.slug, cat.nameFr, cat.nameAr, cat.sortOrder]
+      );
+    }
+
+    const countRes = await pool.query(`SELECT COUNT(*)::int AS count FROM formations`);
+    if (countRes.rows[0]?.count > 0) {
+      return;
+    }
+
+    const defaultFormations = [
+      {
+        slug: 'dev-web',
+        cat: 'tech',
+        nameFr: 'Développement Web',
+        nameAr: 'تطوير الويب',
+        tools: 'HTML · CSS · JavaScript',
+        img: '/assets/aistudio/imgi_33_WhatsApp-Image-2026-01-08-at-07.12.43-rhce69blkfummvkafv02fhmhzl1vgd9rnuy7b6nlc4_2ae09a0a.jpeg',
+        descFr: 'Concevez et mettez en ligne des sites et applications web modernes avec des projets pratiques de bout en bout.',
+        descAr: 'صمّم وطوّر مواقع وتطبيقات ويب حديثة من خلال مشاريع تطبيقية متكاملة.',
+        ptsFr: ['Structuration HTML5 et mise en page CSS3 responsive', 'Interactions dynamiques avec JavaScript', 'Bonnes pratiques et mise en ligne de projets'],
+        ptsAr: ['بناء صفحات HTML5 وتصميم متجاوب بـ CSS3', 'تفاعلات ديناميكية باستخدام JavaScript', 'مشاريع عملية ونشر المواقع'],
+        price: 39000,
+        duration: '3 mois · 60h',
+        modes: 'Présentiel / En ligne'
+      },
+      {
+        slug: 'wordpress',
+        cat: 'tech',
+        nameFr: 'Création de site web avec WordPress',
+        nameAr: 'إنشاء المواقع بواسطة WordPress',
+        tools: 'WordPress · SEO · E-commerce · Plugins',
+        img: '/assets/aistudio/imgi_35_WhatsApp-Image-2026-01-02-at-08.49.47-2-2-rh21acwe9zjjj6j0lb0x6ypj6tqzepbe1pxsyqemys_e1f0f4da.jpeg',
+        descFr: 'Créez des sites vitrines et boutiques e-commerce professionnelles sur WordPress, du choix des plugins au référencement SEO.',
+        descAr: 'أنشئ مواقع احترافية ومتاجر إلكترونية عبر WordPress مع تهيئة الإضافات وتحسين محركات البحث SEO.',
+        ptsFr: ['Installation, hébergement et configuration des plugins essentiels', 'Création de sites vitrines et boutiques e-commerce', 'Optimisation SEO de base et gestion autonome'],
+        ptsAr: ['التثبيت وإعداد الإضافات الأساسية والاستضافة', 'تصميم مواقع العرض والمتاجر الإلكترونية', 'تحسين محركات البحث SEO وإدارة الموقع باستقلالية'],
+        price: 39000,
+        duration: '2 mois · 40h',
+        modes: 'Présentiel / En ligne'
+      },
+      {
+        slug: 'marketing',
+        cat: 'design',
+        nameFr: 'Marketing Digital',
+        nameAr: 'التسويق الرقمي',
+        tools: 'SEO · SEA · Sponsoring / Meta Ads',
+        img: '/assets/aistudio/imgi_36_WhatsApp-Image-2026-01-08-at-08.01.21-rhcf1uob9z3kv1o7yimn8im8rtc064ozc8bpzzt878_7622c0be.jpeg',
+        descFr: 'Maîtrisez la stratégie de contenu, le référencement SEO/SEA et le sponsoring Meta Ads pour développer votre visibilité.',
+        descAr: 'تحكّم في استراتيجيات المحتوى وSEO/SEA وإعلانات Meta Ads الممولة لتنمية حضورك الرقمي.',
+        ptsFr: ['Stratégie éditoriale et animation des réseaux sociaux', 'Bases du référencement naturel (SEO) et payant (SEA)', 'Campagnes de sponsoring Meta Ads et analyse des résultats'],
+        ptsAr: ['استراتيجية المحتوى وإدارة منصات التواصل', 'أساسيات SEO وSEA', 'إدارة حملات Meta Ads الممولة وتحليل النتائج'],
+        price: 39000,
+        duration: '2 mois · 40h',
+        modes: 'Présentiel / En ligne'
+      },
+      {
+        slug: 'ia-python',
+        cat: 'tech',
+        nameFr: 'Intelligence Artificielle avec Python',
+        nameAr: 'الذكاء الاصطناعي بـ Python',
+        tools: 'Python · Données · IA appliquée',
+        img: '/assets/aistudio/imgi_37_WhatsApp-Image-2026-01-08-at-08.00.26-rhcf0iqjlf9yexluqfwo7cpqh5wa9keo5n1yivsb0k_0d57e689.jpeg',
+        descFr: 'Initiez-vous à la programmation Python et aux fondamentaux de l\'intelligence artificielle appliquée aux données.',
+        descAr: 'تعلّم أساسيات البرمجة بلغة Python ومبادئ الذكاء الاصطناعي وتطبيقاته العملية.',
+        ptsFr: ['Fondamentaux Python et logique de programmation', 'Manipulation et préparation de jeux de données', 'Premiers modèles et cas pratiques guidés'],
+        ptsAr: ['أساسيات لغة Python ومنطق البرمجة', 'معالجة البيانات وتحليلها', 'بناء نماذج أولية وتطبيقات موجهة'],
+        price: 39000,
+        duration: '3 mois · 60h',
+        modes: 'Présentiel / En ligne'
+      },
+      {
+        slug: 'infographie',
+        cat: 'design',
+        nameFr: 'Infographie',
+        nameAr: 'التصميم الغرافيكي',
+        tools: 'Photoshop · Illustrator · InDesign',
+        img: '/assets/aistudio/imgi_38_WhatsApp-Image-2026-01-08-at-08.01.20-2-rhcf1kc36spfbc38mw5qz3868kqytgjxmt5dpy8k3o_4f71a219.jpeg',
+        descFr: 'Développez votre sens créatif avec Photoshop, Illustrator et InDesign pour concevoir des identités visuelles et supports print/web.',
+        descAr: 'طوّر حسّك الإبداعي باستخدام Photoshop وIllustrator وInDesign لتصميم الهويات البصرية والمطبوعات.',
+        ptsFr: ['Retouche et composition visuelle sur Photoshop', 'Création vectorielle de logos et supports sur Illustrator', 'Mise en page professionnelle et print sur InDesign'],
+        ptsAr: ['تعديل الصور والتكوين البصري عبر Photoshop', 'تصميم الشعارات والرسوم المتجهية عبر Illustrator', 'تخطيط الصفحات والمطبوعات عبر InDesign'],
+        price: 39000,
+        duration: '3 mois · 60h',
+        modes: 'Présentiel / En ligne'
+      },
+      {
+        slug: 'bureautique',
+        cat: 'design',
+        nameFr: 'Bureautique',
+        nameAr: 'الإعلام الآلي والمكتبية',
+        tools: 'Word · Excel · PowerPoint',
+        img: '/assets/aistudio/imgi_34_IMG_8001-scaled-r353iwug84jg6k6otcvz17xuqm1pgqzx7ltbfwmb44_dac71cf4.jpeg',
+        descFr: 'Acquérez une maîtrise solide de Word, Excel et PowerPoint pour être efficace dans tout environnement de bureau.',
+        descAr: 'أتقن استخدام Word وExcel وPowerPoint لتكون أكثر كفاءة في بيئة العمل المكتبية.',
+        ptsFr: ['Mise en forme professionnelle sur Word', 'Tableaux et formules essentielles sur Excel', 'Présentations claires et structurées sur PowerPoint'],
+        ptsAr: ['تنسيق الوثائق الاحترافية عبر Word', 'الجداول والصيغ الأساسية عبر Excel', 'إنشاء عروض تقديمية واضحة عبر PowerPoint'],
+        price: 29000,
+        duration: '2 mois · 40h',
+        modes: 'Présentiel / En ligne'
+      },
+      {
+        slug: 'excel-avance',
+        cat: 'data',
+        nameFr: 'Excel Avancé',
+        nameAr: 'Excel المتقدم',
+        tools: 'Fonctions avancées · TCD · Automatisation',
+        img: '/assets/aistudio/imgi_39_WhatsApp-Image-2026-01-08-at-08.00.28-2-rhcf0xrymrujkp00amepb8x3zbu5oq2djphq7b6090_e645d640.jpeg',
+        descFr: 'Automatisez vos classeurs, exploitez les tableaux croisés dynamiques et construisez des rapports fiables.',
+        descAr: 'أتمت ملفاتك واستغل الجداول المحورية لإعداد تقارير دقيقة ولوحات متابعة عملية.',
+        ptsFr: ['Fonctions avancées de recherche et d\'analyse', 'Tableaux croisés dynamiques et graphiques', 'Nettoyage de données et automatisation'],
+        ptsAr: ['الدوال المتقدمة للبحث والتحليل', 'الجداول المحورية والرسوم البيانية', 'تنظيم البيانات وأتمتة التقارير'],
+        price: 35000,
+        duration: '2 mois · 35h',
+        modes: 'Présentiel / En ligne'
+      },
+      {
+        slug: 'power-bi',
+        cat: 'data',
+        nameFr: 'Power BI',
+        nameAr: 'Power BI وتحليل البيانات',
+        tools: 'Power Query · Modélisation · Dashboards',
+        img: '/assets/aistudio/imgi_45_WhatsApp-Image-2026-01-08-at-08.00.27-rhcf0r73axljbf9kd1kbbskvtmql6uc96sxbudfrgk_0fa3a5db.jpeg',
+        descFr: 'Transformez vos données brutes en tableaux de bord interactifs clairs pour faciliter la prise de décision.',
+        descAr: 'حوّل البيانات الخام إلى لوحات تحكم تفاعلية واضحة تدعم اتخاذ القرار.',
+        ptsFr: ['Connexion et transformation via Power Query', 'Modélisation de données et indicateurs clés', 'Conception de dashboards interactifs'],
+        ptsAr: ['ربط وتنظيف البيانات عبر Power Query', 'نمذجة البيانات ومؤشرات الأداء', 'تصميم لوحات قيادة تفاعلية'],
+        price: 39000,
+        duration: '2 mois · 40h',
+        modes: 'Présentiel / En ligne'
+      },
+      {
+        slug: 'compta',
+        cat: 'data',
+        nameFr: 'Comptabilité et Gestion Financière',
+        nameAr: 'المحاسبة والتسيير المالي',
+        tools: 'Comptabilité générale · PC Compta · PC Paie',
+        img: '/assets/aistudio/imgi_43_WhatsApp-Image-2026-01-08-at-07.12.44-rhce6e0sim128xdgof179yfsyiepiusfci7mpkgmh0_0f931a27.jpeg',
+        descFr: 'Maîtrisez la comptabilité générale, le suivi financier et les logiciels métiers PC Compta et PC Paie.',
+        descAr: 'أتقن المحاسبة العامة والمتابعة المالية والعمل التطبيقي على برنامجي PC Compta وPC Paie.',
+        ptsFr: ['Enregistrement des opérations et lecture des états financiers', 'Pratique directe sur PC Compta', 'Initiation et traitement de la paie sur PC Paie'],
+        ptsAr: ['تسجيل العمليات المحاسبية وقراءة القوائم المالية', 'تطبيق عملي مباشر على PC Compta', 'إعداد ومعالجة الأجور عبر PC Paie'],
+        price: 39000,
+        duration: '3 mois · 60h',
+        modes: 'Présentiel / En ligne'
+      },
+      {
+        slug: 'rh',
+        cat: 'metiers',
+        nameFr: 'Gestion des Ressources Humaines',
+        nameAr: 'تسيير الموارد البشرية',
+        tools: 'GRH · Gestion du personnel · PC Paie',
+        img: '/assets/aistudio/imgi_42_WhatsApp-Image-2026-01-08-at-07.12.42-rhce66i2zxqro1odwbs6q0c47ffrt9ykngzqvcrrus_6945c21f.jpeg',
+        descFr: 'Maîtrisez les processus clés des ressources humaines : recrutement, suivi administratif et traitement sur PC Paie.',
+        descAr: 'أتقن أسس الموارد البشرية: التوظيف، المتابعة الإدارية ومعالجة الأجور عبر PC Paie.',
+        ptsFr: ['Processus de recrutement et intégration', 'Gestion administrative du personnel', 'Traitement pratique de la paie avec PC Paie'],
+        ptsAr: ['مراحل التوظيف والإدماج', 'التسيير الإداري لشؤون الموظفين', 'المعالجة التطبيقية للأجور باستخدام PC Paie'],
+        price: 39000,
+        duration: '3 mois · 60h',
+        modes: 'Présentiel / En ligne'
+      },
+      {
+        slug: 'entrepreneuriat',
+        cat: 'metiers',
+        nameFr: 'Entrepreneuriat et Gestion de Projet',
+        nameAr: 'ريادة الأعمال وتسيير المشاريع',
+        tools: 'Plan d\'action · Pilotage · Gestion de projets',
+        img: '/assets/aistudio/imgi_44_WhatsApp-Image-2026-01-08-at-07.12.41-3-rhce5tccc98r5i7i163er3nnw18mtiibxnuy5hba9w_042512ac.jpeg',
+        descFr: 'Structurez votre idée, planifiez vos ressources et pilotez efficacement un projet de sa conception à sa réalisation.',
+        descAr: 'هيكل فكرتك وخطط لمواردك وقد مشروعك بكفاءة من التصور إلى التنفيذ.',
+        ptsFr: ['Définition du modèle économique et plan d\'action', 'Planification des étapes et gestion des priorités', 'Pilotage de l\'exécution et présentation du projet'],
+        ptsAr: ['بناء نموذج العمل وخطة التنفيذ', 'جدولة المراحل وإدارة الأولويات', 'قيادة المشروع وعرضه'],
+        price: 39000,
+        duration: '2 mois · 40h',
+        modes: 'Présentiel / En ligne'
+      },
+      {
+        slug: 'agent-accueil',
+        cat: 'metiers',
+        nameFr: "Agent d'accueil",
+        nameAr: 'عون استقبال',
+        tools: 'Accueil physique & téléphonique · Communication',
+        img: '/assets/aistudio/imgi_40_rawpixel-1066968-unsplash-qy8ywkicvylncjz2kpd4dfe8cu2vtzbipwmjofgxqc_89e76752.jpeg',
+        descFr: 'Développez une posture professionnelle irréprochable en accueil physique, téléphonique et orientation des visiteurs.',
+        descAr: 'طوّر مهاراتك المهنية في الاستقبال الحضوري والهاتفي وتوجيه الزوار بلباقة.',
+        ptsFr: ['Techniques d\'accueil physique et téléphonique', 'Communication professionnelle et orientation', 'Organisation administrative du poste d\'accueil'],
+        ptsAr: ['تقنيات الاستقبال الحضوري والهاتفي', 'التواصل المهني والتوجيه', 'تنظيم مكتب الاستقبال'],
+        price: 29000,
+        duration: '2 mois · 30h',
+        modes: 'Présentiel / En ligne'
+      },
+      {
+        slug: 'educatrice',
+        cat: 'metiers',
+        nameFr: 'Éducatrice de la Petite Enfance',
+        nameAr: 'مربية الطفولة المبكرة',
+        tools: 'Éveil · Pédagogie · Hygiène & sécurité',
+        img: '/assets/aistudio/imgi_41_WhatsApp-Image-2026-01-08-at-08.01.20-3-rhcf1p1a4yvuxdwevg6vtk1h7i3svy2lbget4c1l8k_6121891b.jpeg',
+        descFr: 'Accompagnez le développement, l\'éveil et la sécurité des jeunes enfants grâce à des méthodes pédagogiques adaptées.',
+        descAr: 'رافق نمو الأطفال الصغار وإيقاظ مهاراتهم في بيئة تربوية آمنة ومحفّزة.',
+        ptsFr: ['Étapes du développement et besoins de l\'enfant', 'Animation d\'activités d\'éveil et pédagogiques', 'Hygiène, sécurité et communication avec les parents'],
+        ptsAr: ['مراحل نمو الطفل واحتياجاته', 'تنشيط الأنشطة التربوية والإيقاظ', 'النظافة والسلامة والتواصل مع الأولياء'],
+        price: 35000,
+        duration: '3 mois · 60h',
+        modes: 'Présentiel / En ligne'
+      }
+    ];
+
+    let order = 1;
+    for (const f of defaultFormations) {
+      await pool.query(
+        `INSERT INTO formations (
+          id, slug, category_slug, name_fr, name_ar, tools, img,
+          desc_fr, desc_ar, pts_fr, pts_ar, price_dzd, duration_label, modes,
+          is_published, sort_order
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11::jsonb, $12, $13, $14, TRUE, $15)
+        ON CONFLICT (slug) DO NOTHING`,
+        [
+          crypto.randomUUID(), f.slug, f.cat, f.nameFr, f.nameAr, f.tools, f.img,
+          f.descFr, f.descAr, JSON.stringify(f.ptsFr), JSON.stringify(f.ptsAr),
+          f.price, f.duration, f.modes, order++
+        ]
+      );
+    }
+  } catch (err) {
+    console.error('[DB] seedFormationsAndCategories error:', err);
+  }
+}
 ensureStorageDirs();
 
 const ADMIN_COOKIE_NAME = 'rp_admin_sid';
@@ -586,6 +829,43 @@ async function initDatabase(): Promise<void> {
       );
 
       CREATE INDEX IF NOT EXISTS idx_admin_activity_created ON admin_activity_logs (created_at DESC);
+
+      /* Vocational Training Formations & Categories (Fully dynamic & manageable from Admin) */
+      CREATE TABLE IF NOT EXISTS formation_categories (
+        id UUID PRIMARY KEY,
+        slug TEXT UNIQUE NOT NULL,
+        name_fr TEXT NOT NULL,
+        name_ar TEXT NOT NULL DEFAULT '',
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_formation_categories_order ON formation_categories (sort_order ASC, created_at ASC);
+
+      CREATE TABLE IF NOT EXISTS formations (
+        id UUID PRIMARY KEY,
+        slug TEXT UNIQUE NOT NULL,
+        category_slug TEXT NOT NULL,
+        name_fr TEXT NOT NULL,
+        name_ar TEXT NOT NULL DEFAULT '',
+        tools TEXT NOT NULL DEFAULT '',
+        img TEXT NOT NULL DEFAULT '',
+        desc_fr TEXT NOT NULL DEFAULT '',
+        desc_ar TEXT NOT NULL DEFAULT '',
+        pts_fr JSONB NOT NULL DEFAULT '[]'::jsonb,
+        pts_ar JSONB NOT NULL DEFAULT '[]'::jsonb,
+        price_dzd INTEGER NOT NULL DEFAULT 0 CHECK (price_dzd >= 0),
+        duration_label TEXT NOT NULL DEFAULT '',
+        modes TEXT NOT NULL DEFAULT 'Présentiel / En ligne',
+        is_published BOOLEAN NOT NULL DEFAULT TRUE,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_formations_published ON formations (is_published, sort_order ASC);
+      CREATE INDEX IF NOT EXISTS idx_formations_category ON formations (category_slug);
     `);
 
     /* Safe additive column migrations for existing LMS tables */
@@ -612,6 +892,7 @@ async function initDatabase(): Promise<void> {
     /* Idempotent Seed for the 2 Confirmed Legacy Courses (errochd-pro.com/courses/) — NEVER overwrites existing Admin edits */
     await seedLegacyCourses();
     await seedPurchaseSettingsAndCategoriesAndMigrateParts();
+    await seedFormationsAndCategories();
 
     /* Cleanup expired sessions and tokens */
     await pool.query('DELETE FROM admin_sessions WHERE expires_at <= NOW()');
@@ -5884,6 +6165,552 @@ app.get('/api/admin/activity-logs', requireDb, requireAdmin, async (_req, res) =
     });
   } catch {
     res.status(500).json({ error: 'Failed to load activity logs' });
+  }
+});
+
+/* ----------------------------------------------------------------------------
+   VOCATIONAL FORMATIONS & CATEGORIES APIs (/api/formations, /api/admin/formations)
+   Full dynamic CRUD, image upload, visibility toggles, reordering, and category management
+   ---------------------------------------------------------------------------- */
+
+/* Public Formations & Categories (Homepage Grid, Filters, Registration Wizard, Details Modal) */
+app.get('/api/formations', requireDb, async (_req, res) => {
+  try {
+    const [formationsRes, catsRes] = await Promise.all([
+      pool!.query(`
+        SELECT f.id, f.slug, f.category_slug, f.name_fr, f.name_ar,
+               f.tools, f.img, f.desc_fr, f.desc_ar, f.pts_fr, f.pts_ar,
+               f.price_dzd, f.duration_label, f.modes, f.is_published, f.sort_order,
+               fc.name_fr AS category_name_fr, fc.name_ar AS category_name_ar
+        FROM formations f
+        LEFT JOIN formation_categories fc ON fc.slug = f.category_slug
+        WHERE f.is_published = TRUE
+        ORDER BY f.sort_order ASC, f.created_at ASC
+      `),
+      pool!.query(`
+        SELECT id, slug, name_fr, name_ar, sort_order
+        FROM formation_categories
+        ORDER BY sort_order ASC, created_at ASC
+      `)
+    ]);
+
+    res.json({
+      success: true,
+      formations: formationsRes.rows.map(r => ({
+        id: r.slug,
+        dbId: r.id,
+        cat: r.category_slug,
+        categoryNameFr: r.category_name_fr || r.category_slug,
+        categoryNameAr: r.category_name_ar || r.category_slug,
+        nameFr: r.name_fr,
+        nameAr: r.name_ar || r.name_fr,
+        tools: r.tools || '',
+        img: r.img || '',
+        descFr: r.desc_fr || '',
+        descAr: r.desc_ar || r.desc_fr,
+        ptsFr: Array.isArray(r.pts_fr) ? r.pts_fr : [],
+        ptsAr: Array.isArray(r.pts_ar) ? r.pts_ar : [],
+        price: Number(r.price_dzd || 0),
+        duration: r.duration_label || '',
+        modes: r.modes || 'Présentiel / En ligne',
+        sortOrder: Number(r.sort_order || 0),
+        isPublished: Boolean(r.is_published)
+      })),
+      categories: catsRes.rows.map(c => ({
+        id: c.id,
+        slug: c.slug,
+        nameFr: c.name_fr,
+        nameAr: c.name_ar || c.name_fr,
+        sortOrder: Number(c.sort_order || 0)
+      }))
+    });
+  } catch (err) {
+    console.error('[API] /api/formations error:', err);
+    res.status(500).json({ error: 'Failed to load formations' });
+  }
+});
+
+/* Admin List Formations (All formations + stats) */
+app.get('/api/admin/formations', requireDb, requireAdmin, async (_req, res) => {
+  try {
+    const [formationsRes, catsRes] = await Promise.all([
+      pool!.query(`
+        SELECT f.*,
+               fc.name_fr AS category_name_fr, fc.name_ar AS category_name_ar,
+               (SELECT COUNT(*)::int FROM requests r WHERE r.course = f.name_fr) AS total_requests,
+               (SELECT COUNT(*)::int FROM requests r WHERE r.course = f.name_fr AND r.status = 'nouveau') AS new_requests
+        FROM formations f
+        LEFT JOIN formation_categories fc ON fc.slug = f.category_slug
+        ORDER BY f.sort_order ASC, f.created_at ASC
+      `),
+      pool!.query(`
+        SELECT fc.*,
+               (SELECT COUNT(*)::int FROM formations f WHERE f.category_slug = fc.slug) AS formation_count
+        FROM formation_categories fc
+        ORDER BY fc.sort_order ASC, fc.created_at ASC
+      `)
+    ]);
+
+    res.json({
+      success: true,
+      formations: formationsRes.rows.map(r => ({
+        id: r.slug,
+        dbId: r.id,
+        cat: r.category_slug,
+        categoryNameFr: r.category_name_fr || r.category_slug,
+        categoryNameAr: r.category_name_ar || r.category_slug,
+        nameFr: r.name_fr,
+        nameAr: r.name_ar || '',
+        tools: r.tools || '',
+        img: r.img || '',
+        descFr: r.desc_fr || '',
+        descAr: r.desc_ar || '',
+        ptsFr: Array.isArray(r.pts_fr) ? r.pts_fr : [],
+        ptsAr: Array.isArray(r.pts_ar) ? r.pts_ar : [],
+        price: Number(r.price_dzd || 0),
+        duration: r.duration_label || '',
+        modes: r.modes || 'Présentiel / En ligne',
+        sortOrder: Number(r.sort_order || 0),
+        isPublished: Boolean(r.is_published),
+        createdAt: r.created_at,
+        updatedAt: r.updated_at,
+        totalRequests: Number(r.total_requests || 0),
+        newRequests: Number(r.new_requests || 0)
+      })),
+      categories: catsRes.rows.map(c => ({
+        id: c.id,
+        slug: c.slug,
+        nameFr: c.name_fr,
+        nameAr: c.name_ar || '',
+        sortOrder: Number(c.sort_order || 0),
+        formationCount: Number(c.formation_count || 0)
+      }))
+    });
+  } catch (err) {
+    console.error('[API] /api/admin/formations error:', err);
+    res.status(500).json({ error: 'Failed to load admin formations' });
+  }
+});
+
+/* Admin Create Formation */
+app.post('/api/admin/formations', requireDb, requireAdmin, async (req: AdminAuthedRequest, res) => {
+  try {
+    const nameFr = str(req.body?.nameFr, 240);
+    const nameAr = str(req.body?.nameAr, 240);
+    let slug = sanitizeSlug(req.body?.slug || nameFr);
+    const categorySlug = str(req.body?.cat || req.body?.categorySlug, 80);
+    const tools = str(req.body?.tools, 300);
+    const img = str(req.body?.img, 1000);
+    const descFr = str(req.body?.descFr, 2000);
+    const descAr = str(req.body?.descAr, 2000);
+    const priceDzd = Math.max(0, Math.round(Number(req.body?.priceDzd ?? req.body?.price ?? 0) || 0));
+    const durationLabel = str(req.body?.duration || req.body?.durationLabel, 100);
+    const modes = str(req.body?.modes, 120) || 'Présentiel / En ligne';
+    const isPublished = req.body?.isPublished !== false;
+
+    if (!nameFr) {
+      res.status(400).json({ error: 'Le nom en français est requis' });
+      return;
+    }
+    if (!slug) {
+      slug = `formation-${Date.now()}`;
+    }
+
+    const ptsFr = Array.isArray(req.body?.ptsFr)
+      ? req.body.ptsFr.map((p: any) => str(p, 300)).filter(Boolean)
+      : [];
+    const ptsAr = Array.isArray(req.body?.ptsAr)
+      ? req.body.ptsAr.map((p: any) => str(p, 300)).filter(Boolean)
+      : [];
+
+    let sortOrder = Number(req.body?.sortOrder);
+    if (!Number.isFinite(sortOrder) || sortOrder <= 0) {
+      const maxOrderRes = await pool!.query(`SELECT COALESCE(MAX(sort_order), 0) + 1 AS next_order FROM formations`);
+      sortOrder = Number(maxOrderRes.rows[0]?.next_order || 1);
+    }
+
+    const id = crypto.randomUUID();
+    const result = await pool!.query(
+      `INSERT INTO formations (
+        id, slug, category_slug, name_fr, name_ar, tools, img,
+        desc_fr, desc_ar, pts_fr, pts_ar, price_dzd, duration_label, modes,
+        is_published, sort_order
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11::jsonb, $12, $13, $14, $15, $16)
+      RETURNING *`,
+      [
+        id, slug, categorySlug, nameFr, nameAr, tools, img,
+        descFr, descAr, JSON.stringify(ptsFr), JSON.stringify(ptsAr),
+        priceDzd, durationLabel, modes, isPublished, sortOrder
+      ]
+    );
+
+    await logAdminActivity(req.adminUser || 'admin', 'create_formation', 'formation', id, `Created formation: ${nameFr}`);
+
+    res.status(201).json({
+      success: true,
+      formation: {
+        id: result.rows[0].slug,
+        dbId: result.rows[0].id,
+        cat: result.rows[0].category_slug,
+        nameFr: result.rows[0].name_fr,
+        nameAr: result.rows[0].name_ar,
+        tools: result.rows[0].tools,
+        img: result.rows[0].img,
+        descFr: result.rows[0].desc_fr,
+        descAr: result.rows[0].desc_ar,
+        ptsFr, ptsAr,
+        price: Number(result.rows[0].price_dzd),
+        duration: result.rows[0].duration_label,
+        modes: result.rows[0].modes,
+        sortOrder: Number(result.rows[0].sort_order),
+        isPublished: Boolean(result.rows[0].is_published)
+      }
+    });
+  } catch (err: any) {
+    if (err && err.code === '23505') {
+      res.status(409).json({ error: 'Un identifiant (slug) identique existe déjà. Veuillez en choisir un autre.' });
+      return;
+    }
+    console.error('[API] create formation error:', err);
+    res.status(500).json({ error: 'Échec de la création de la formation' });
+  }
+});
+
+/* Admin Update Formation */
+app.patch('/api/admin/formations/:id', requireDb, requireAdmin, async (req: AdminAuthedRequest, res) => {
+  const targetId = str(req.params.id, 100);
+  try {
+    const curRes = await pool!.query(
+      `SELECT * FROM formations WHERE id::text = $1 OR slug = $1`,
+      [targetId]
+    );
+    if (!curRes.rows.length) {
+      res.status(404).json({ error: 'Formation introuvable' });
+      return;
+    }
+    const current = curRes.rows[0];
+
+    const nameFr = req.body?.nameFr !== undefined ? str(req.body.nameFr, 240) : current.name_fr;
+    const nameAr = req.body?.nameAr !== undefined ? str(req.body.nameAr, 240) : current.name_ar;
+    const slug = req.body?.slug !== undefined ? sanitizeSlug(req.body.slug) : current.slug;
+    const categorySlug = req.body?.cat !== undefined ? str(req.body.cat, 80) : (req.body?.categorySlug !== undefined ? str(req.body.categorySlug, 80) : current.category_slug);
+    const tools = req.body?.tools !== undefined ? str(req.body.tools, 300) : current.tools;
+    const img = req.body?.img !== undefined ? str(req.body.img, 1000) : current.img;
+    const descFr = req.body?.descFr !== undefined ? str(req.body.descFr, 2000) : current.desc_fr;
+    const descAr = req.body?.descAr !== undefined ? str(req.body.descAr, 2000) : current.desc_ar;
+    const priceDzd = req.body?.priceDzd !== undefined ? Math.max(0, Math.round(Number(req.body.priceDzd) || 0)) : (req.body?.price !== undefined ? Math.max(0, Math.round(Number(req.body.price) || 0)) : current.price_dzd);
+    const durationLabel = req.body?.duration !== undefined ? str(req.body.duration, 100) : (req.body?.durationLabel !== undefined ? str(req.body.durationLabel, 100) : current.duration_label);
+    const modes = req.body?.modes !== undefined ? str(req.body.modes, 120) : current.modes;
+    const isPublished = req.body?.isPublished !== undefined ? Boolean(req.body.isPublished) : current.is_published;
+    const sortOrder = req.body?.sortOrder !== undefined ? Math.round(Number(req.body.sortOrder) || 0) : current.sort_order;
+
+    const ptsFr = Array.isArray(req.body?.ptsFr)
+      ? req.body.ptsFr.map((p: any) => str(p, 300)).filter(Boolean)
+      : (current.pts_fr || []);
+    const ptsAr = Array.isArray(req.body?.ptsAr)
+      ? req.body.ptsAr.map((p: any) => str(p, 300)).filter(Boolean)
+      : (current.pts_ar || []);
+
+    const updated = await pool!.query(
+      `UPDATE formations SET
+        slug = $1, category_slug = $2, name_fr = $3, name_ar = $4,
+        tools = $5, img = $6, desc_fr = $7, desc_ar = $8,
+        pts_fr = $9::jsonb, pts_ar = $10::jsonb, price_dzd = $11,
+        duration_label = $12, modes = $13, is_published = $14,
+        sort_order = $15, updated_at = NOW()
+       WHERE id = $16
+       RETURNING *`,
+      [
+        slug, categorySlug, nameFr, nameAr,
+        tools, img, descFr, descAr,
+        JSON.stringify(ptsFr), JSON.stringify(ptsAr), priceDzd,
+        durationLabel, modes, isPublished,
+        sortOrder, current.id
+      ]
+    );
+
+    await logAdminActivity(req.adminUser || 'admin', 'update_formation', 'formation', current.id, `Updated formation: ${nameFr}`);
+
+    res.json({
+      success: true,
+      formation: {
+        id: updated.rows[0].slug,
+        dbId: updated.rows[0].id,
+        cat: updated.rows[0].category_slug,
+        nameFr: updated.rows[0].name_fr,
+        nameAr: updated.rows[0].name_ar,
+        tools: updated.rows[0].tools,
+        img: updated.rows[0].img,
+        descFr: updated.rows[0].desc_fr,
+        descAr: updated.rows[0].desc_ar,
+        ptsFr, ptsAr,
+        price: Number(updated.rows[0].price_dzd),
+        duration: updated.rows[0].duration_label,
+        modes: updated.rows[0].modes,
+        sortOrder: Number(updated.rows[0].sort_order),
+        isPublished: Boolean(updated.rows[0].is_published)
+      }
+    });
+  } catch (err: any) {
+    if (err && err.code === '23505') {
+      res.status(409).json({ error: 'Un identifiant (slug) identique existe déjà. Veuillez en choisir un autre.' });
+      return;
+    }
+    console.error('[API] update formation error:', err);
+    res.status(500).json({ error: 'Échec de la mise à jour de la formation' });
+  }
+});
+
+/* Admin Delete Formation */
+app.delete('/api/admin/formations/:id', requireDb, requireAdmin, async (req: AdminAuthedRequest, res) => {
+  const targetId = str(req.params.id, 100);
+  try {
+    const curRes = await pool!.query(`SELECT * FROM formations WHERE id::text = $1 OR slug = $1`, [targetId]);
+    if (!curRes.rows.length) {
+      res.status(404).json({ error: 'Formation introuvable' });
+      return;
+    }
+    const current = curRes.rows[0];
+
+    await pool!.query(`DELETE FROM formations WHERE id = $1`, [current.id]);
+    await logAdminActivity(req.adminUser || 'admin', 'delete_formation', 'formation', current.id, `Deleted formation: ${current.name_fr}`);
+
+    res.json({ success: true, message: 'Formation supprimée avec succès' });
+  } catch (err) {
+    console.error('[API] delete formation error:', err);
+    res.status(500).json({ error: 'Échec de la suppression de la formation' });
+  }
+});
+
+/* Admin Toggle Formation Visibility (Hide / Show) */
+app.post('/api/admin/formations/:id/toggle-visibility', requireDb, requireAdmin, async (req: AdminAuthedRequest, res) => {
+  const targetId = str(req.params.id, 100);
+  try {
+    const result = await pool!.query(
+      `UPDATE formations
+       SET is_published = NOT is_published, updated_at = NOW()
+       WHERE id::text = $1 OR slug = $1
+       RETURNING id, slug, name_fr, is_published`,
+      [targetId]
+    );
+    if (!result.rows.length) {
+      res.status(404).json({ error: 'Formation introuvable' });
+      return;
+    }
+    const row = result.rows[0];
+    await logAdminActivity(
+      req.adminUser || 'admin',
+      'toggle_visibility_formation',
+      'formation',
+      row.id,
+      `${row.is_published ? 'Showed' : 'Hidden'} formation: ${row.name_fr}`
+    );
+
+    res.json({
+      success: true,
+      id: row.slug,
+      dbId: row.id,
+      isPublished: Boolean(row.is_published)
+    });
+  } catch (err) {
+    console.error('[API] toggle visibility error:', err);
+    res.status(500).json({ error: 'Échec du changement de visibilité' });
+  }
+});
+
+/* Admin Reorder Formations */
+app.post('/api/admin/formations/reorder', requireDb, requireAdmin, async (req: AdminAuthedRequest, res) => {
+  const orderedIds: string[] = Array.isArray(req.body?.orderedIds) ? req.body.orderedIds : [];
+  if (!orderedIds.length) {
+    res.status(400).json({ error: 'Liste d’identifiants requise' });
+    return;
+  }
+  try {
+    for (let i = 0; i < orderedIds.length; i++) {
+      const itm = str(orderedIds[i], 100);
+      await pool!.query(
+        `UPDATE formations SET sort_order = $1, updated_at = NOW() WHERE id::text = $2 OR slug = $2`,
+        [i + 1, itm]
+      );
+    }
+    await logAdminActivity(req.adminUser || 'admin', 'reorder_formations', 'formation', '', `Reordered ${orderedIds.length} formations`);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('[API] reorder formations error:', err);
+    res.status(500).json({ error: 'Échec de la réorganisation' });
+  }
+});
+
+/* Admin Formation Categories (List, Add, Edit, Delete) */
+app.get('/api/admin/formation-categories', requireDb, requireAdmin, async (_req, res) => {
+  try {
+    const r = await pool!.query(`
+      SELECT fc.*,
+             (SELECT COUNT(*)::int FROM formations f WHERE f.category_slug = fc.slug) AS formation_count
+      FROM formation_categories fc
+      ORDER BY fc.sort_order ASC, fc.created_at ASC
+    `);
+    res.json({
+      success: true,
+      categories: r.rows.map(c => ({
+        id: c.id,
+        slug: c.slug,
+        nameFr: c.name_fr,
+        nameAr: c.name_ar || '',
+        sortOrder: Number(c.sort_order || 0),
+        formationCount: Number(c.formation_count || 0)
+      }))
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to load categories' });
+  }
+});
+
+app.post('/api/admin/formation-categories', requireDb, requireAdmin, async (req: AdminAuthedRequest, res) => {
+  const nameFr = str(req.body?.nameFr, 100);
+  const nameAr = str(req.body?.nameAr, 100);
+  let slug = sanitizeSlug(req.body?.slug || nameFr);
+  let sortOrder = Number(req.body?.sortOrder);
+
+  if (!nameFr) {
+    res.status(400).json({ error: 'Le nom en français est requis' });
+    return;
+  }
+  if (!slug) {
+    slug = `cat-${Date.now()}`;
+  }
+  if (!Number.isFinite(sortOrder) || sortOrder <= 0) {
+    const maxOrderRes = await pool!.query(`SELECT COALESCE(MAX(sort_order), 0) + 1 AS next_order FROM formation_categories`);
+    sortOrder = Number(maxOrderRes.rows[0]?.next_order || 1);
+  }
+
+  try {
+    const id = crypto.randomUUID();
+    const r = await pool!.query(
+      `INSERT INTO formation_categories (id, slug, name_fr, name_ar, sort_order)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING *`,
+      [id, slug, nameFr, nameAr, sortOrder]
+    );
+    await logAdminActivity(req.adminUser || 'admin', 'create_formation_category', 'category', id, `Created category: ${nameFr}`);
+    res.status(201).json({
+      success: true,
+      category: {
+        id: r.rows[0].id,
+        slug: r.rows[0].slug,
+        nameFr: r.rows[0].name_fr,
+        nameAr: r.rows[0].name_ar,
+        sortOrder: Number(r.rows[0].sort_order),
+        formationCount: 0
+      }
+    });
+  } catch (err: any) {
+    if (err && err.code === '23505') {
+      res.status(409).json({ error: 'Une catégorie avec cet identifiant existe déjà.' });
+      return;
+    }
+    res.status(500).json({ error: 'Échec de la création de la catégorie' });
+  }
+});
+
+app.patch('/api/admin/formation-categories/:id', requireDb, requireAdmin, async (req: AdminAuthedRequest, res) => {
+  const targetId = str(req.params.id, 100);
+  const nameFr = req.body?.nameFr !== undefined ? str(req.body.nameFr, 100) : null;
+  const nameAr = req.body?.nameAr !== undefined ? str(req.body.nameAr, 100) : null;
+  const sortOrder = req.body?.sortOrder !== undefined ? Math.round(Number(req.body.sortOrder) || 0) : null;
+
+  try {
+    const curRes = await pool!.query(`SELECT * FROM formation_categories WHERE id::text = $1 OR slug = $1`, [targetId]);
+    if (!curRes.rows.length) {
+      res.status(404).json({ error: 'Catégorie introuvable' });
+      return;
+    }
+    const current = curRes.rows[0];
+
+    const r = await pool!.query(
+      `UPDATE formation_categories SET
+        name_fr = COALESCE($1, name_fr),
+        name_ar = COALESCE($2, name_ar),
+        sort_order = COALESCE($3, sort_order),
+        updated_at = NOW()
+       WHERE id = $4
+       RETURNING *`,
+      [nameFr, nameAr, sortOrder, current.id]
+    );
+
+    await logAdminActivity(req.adminUser || 'admin', 'update_formation_category', 'category', current.id, `Updated category: ${r.rows[0].name_fr}`);
+
+    res.json({
+      success: true,
+      category: {
+        id: r.rows[0].id,
+        slug: r.rows[0].slug,
+        nameFr: r.rows[0].name_fr,
+        nameAr: r.rows[0].name_ar,
+        sortOrder: Number(r.rows[0].sort_order)
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Échec de la modification de la catégorie' });
+  }
+});
+
+app.delete('/api/admin/formation-categories/:id', requireDb, requireAdmin, async (req: AdminAuthedRequest, res) => {
+  const targetId = str(req.params.id, 100);
+  try {
+    const curRes = await pool!.query(`SELECT * FROM formation_categories WHERE id::text = $1 OR slug = $1`, [targetId]);
+    if (!curRes.rows.length) {
+      res.status(404).json({ error: 'Catégorie introuvable' });
+      return;
+    }
+    const current = curRes.rows[0];
+
+    // Check if formations exist in this category
+    const countRes = await pool!.query(`SELECT COUNT(*)::int AS count FROM formations WHERE category_slug = $1`, [current.slug]);
+    const count = Number(countRes.rows[0]?.count || 0);
+    if (count > 0) {
+      res.status(400).json({
+        error: `Impossible de supprimer cette catégorie car elle contient ${count} formation(s) associée(s). Veuillez d'abord réassigner ou supprimer ces formations.`
+      });
+      return;
+    }
+
+    await pool!.query(`DELETE FROM formation_categories WHERE id = $1`, [current.id]);
+    await logAdminActivity(req.adminUser || 'admin', 'delete_formation_category', 'category', current.id, `Deleted category: ${current.name_fr}`);
+
+    res.json({ success: true, message: 'Catégorie supprimée avec succès' });
+  } catch (err) {
+    res.status(500).json({ error: 'Échec de la suppression de la catégorie' });
+  }
+});
+
+/* Admin Formation Image Direct Upload */
+app.post('/api/admin/formations/upload-image', requireDb, requireAdmin, async (_req: AdminAuthedRequest, res) => {
+  try {
+    const dataUrl = _req.body?.dataUrl || _req.body?.image;
+    if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+      res.status(400).json({ error: 'Format d\'image base64 requis (data:image/...;base64,...)' });
+      return;
+    }
+    const match = dataUrl.match(/^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
+    if (!match) {
+      res.status(400).json({ error: 'Format d\'image invalide' });
+      return;
+    }
+    const rawExt = match[1].toLowerCase().replace('jpeg', 'jpg');
+    const ext = ['png', 'jpg', 'webp', 'gif', 'svg+xml'].includes(rawExt) ? (rawExt === 'svg+xml' ? 'svg' : rawExt) : 'png';
+    const buffer = Buffer.from(match[2], 'base64');
+    if (buffer.length > 8 * 1024 * 1024) {
+      res.status(400).json({ error: 'Taille d\'image maximale : 8 Mo' });
+      return;
+    }
+    const filename = `formation_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
+    const filePath = path.join(PUBLIC_COVERS_DIR, filename);
+    fs.writeFileSync(filePath, buffer);
+    res.json({ success: true, url: `/uploads/covers/${filename}` });
+  } catch (err) {
+    console.error('Image upload failed:', err);
+    res.status(500).json({ error: 'Échec de l\'enregistrement de l\'image' });
   }
 });
 
