@@ -964,6 +964,9 @@ textarea.inp{min-height:112px;resize:vertical}
 .cdetail-highlights ul{list-style:none;display:grid;gap:8px}
 .cdetail-highlights li{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:var(--ink)}
 .cdetail-highlights li::before{content:"—";color:var(--copper);font-weight:700;flex-shrink:0}
+.cdetail-meta-bar{display:flex;flex-wrap:wrap;gap:14px 22px;padding:12px 16px;margin-bottom:16px;border-radius:var(--r-md);background:#F8FAFC;border:1px solid var(--line-light);font-size:13px;color:var(--ink)}
+.cdetail-meta-bar span{display:inline-flex;align-items:center;gap:6px}
+.cdetail-meta-bar strong{color:var(--copper);font-weight:700;font-variant-numeric:tabular-nums}
 .cdetail-actions{display:flex;gap:12px;flex-wrap:wrap}
 .cdetail-actions .btn{flex:1}
 
@@ -1683,20 +1686,64 @@ html[dir="rtl"] .adm-drawer{animation:admSlideInRtl .22s var(--ease);box-shadow:
 .adm-hist-item small{color:#64748B;font-variant-numeric:tabular-nums}
 .adm-dr-foot{padding:14px 22px;border-top:1px solid #E2E8F0;background:#F8FAFC;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 
-/* Courses grid (#/admin/formations) */
+/* Formations Manager (#/admin/formations) */
+.adm-fm-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.adm-fm-stat{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:8px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:12px;color:#475569;font-variant-numeric:tabular-nums}
+.adm-fm-stat b{color:#0C0F1A;font-size:13px}
+.adm-fm-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.adm-fm-toolbar .adm-inp{min-width:170px}
+.adm-fm-toolbar input.adm-inp{flex:1;min-width:210px}
 .adm-courses-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:1180px){.adm-courses-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:680px){.adm-courses-grid{grid-template-columns:1fr}}
 .adm-course-card{
-  background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:18px;
-  cursor:pointer;display:flex;flex-direction:column;gap:12px;text-align:start;
-  transition:border-color .18s var(--ease),transform .18s var(--ease);
+  background:#fff;border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;
+  display:flex;flex-direction:column;text-align:start;
+  transition:border-color .18s var(--ease),box-shadow .18s var(--ease);
 }
-.adm-course-card:hover{border-color:#E94B16;transform:translateY(-2px)}
+.adm-course-card:hover{border-color:#CBD5E1;box-shadow:0 8px 24px -12px rgba(12,15,26,.14)}
+.adm-course-card.is-hidden{opacity:.72;border-style:dashed;background:#F8FAFC}
+.adm-fm-thumb{position:relative;aspect-ratio:16/9;background:#0C0F1A;overflow:hidden}
+.adm-fm-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.adm-fm-order{position:absolute;top:10px;inset-inline-start:10px;background:rgba(12,15,26,.82);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;font-variant-numeric:tabular-nums}
+.adm-fm-flags{position:absolute;top:10px;inset-inline-end:10px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.adm-fm-badge{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:6px;letter-spacing:.01em}
+.adm-fm-badge.pub{background:#DCFCE7;color:#166534}
+.adm-fm-badge.hid{background:#FEE2E2;color:#991B1B}
+.adm-fm-badge.home-on{background:#E0F2FE;color:#075985}
+.adm-fm-badge.home-off{background:#FEF3C7;color:#92400E}
+.adm-fm-body{padding:14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
 .adm-cc-cat{font-size:11.5px;font-weight:600;color:#E94B16}
 .adm-cc-title{font-size:15px;font-weight:700;color:#0C0F1A;line-height:1.35}
+.adm-fm-sub{font-size:12px;color:#64748B;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.adm-fm-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#334155;font-variant-numeric:tabular-nums;padding-top:4px;border-top:1px solid #F1F5F9}
+.adm-fm-meta strong{color:#0C0F1A}
 .adm-cc-stats{display:flex;gap:18px;font-variant-numeric:tabular-nums}
-.adm-cc-stats b{display:block;font-size:20px;color:#0C0F1A;font-weight:700}
-.adm-cc-stats span{font-size:11.5px;color:#64748B}
-.adm-spark svg{width:100%;height:34px;display:block}
+.adm-cc-stats b{display:block;font-size:18px;color:#0C0F1A;font-weight:700}
+.adm-cc-stats span{font-size:11px;color:#64748B}
+.adm-spark svg{width:100%;height:30px;display:block}
+.adm-fm-actions{padding:10px 14px;border-top:1px solid #E2E8F0;background:#F8FAFC;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.adm-fm-act-grp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.adm-fm-icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;padding:4px 8px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#0C0F1A;font-size:11.5px;font-weight:600;cursor:pointer;transition:all .15s}
+.adm-fm-icon-btn:hover:not(:disabled){border-color:#E94B16;color:#E94B16}
+.adm-fm-icon-btn:disabled{opacity:.38;cursor:not-allowed}
+.adm-fm-icon-btn.danger:hover:not(:disabled){border-color:#DC2626;color:#DC2626;background:#FEF2F2}
+.adm-fm-icon-btn.on{background:#FFF7ED;border-color:#FDBA74;color:#C2410C}
+.adm-fm-icon-btn.primary{background:#E94B16;border-color:#E94B16;color:#fff}
+.adm-fm-icon-btn.primary:hover:not(:disabled){background:#d34110;color:#fff}
+.adm-fm-form-err{display:none;padding:10px 12px;border-radius:10px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;font-size:12.5px;font-weight:500;margin-bottom:10px}
+.adm-fm-form-err.show{display:block}
+.adm-fm-img-box{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px;border:1px solid #E2E8F0;border-radius:12px;background:#F8FAFC}
+.adm-fm-img-prev{width:112px;height:66px;border-radius:8px;object-fit:cover;background:#E2E8F0;border:1px solid #CBD5E1;flex-shrink:0}
+.adm-fm-img-ctrl{flex:1;min-width:200px;display:flex;flex-direction:column;gap:7px}
+.adm-fm-checks{display:flex;flex-wrap:wrap;gap:16px;padding:10px 12px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;margin-bottom:12px}
+.adm-fm-checks label{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#0C0F1A;cursor:pointer}
+.adm-cat-list{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;padding-inline-end:4px;margin-top:12px}
+.adm-cat-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;padding:10px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC}
+@media (max-width:640px){.adm-cat-row{grid-template-columns:1fr}}
+.adm-cat-meta{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#64748B;gap:8px;flex-wrap:wrap}
+.adm-cat-add{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;padding:12px;border:1px dashed #CBD5E1;border-radius:12px;background:#fff}
+@media (max-width:640px){.adm-cat-add{grid-template-columns:1fr}}
 
 /* Settings cards (#/admin/parametres) */
 .adm-set-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -1729,9 +1776,10 @@ html[dir="rtl"] .adm-drawer{animation:admSlideInRtl .22s var(--ease);box-shadow:
 }
 .adm-modal-ov.open{display:flex}
 .adm-modal{
-  width:min(460px,100%);background:#fff;border-radius:18px;padding:24px;
+  width:min(460px,100%);max-height:90vh;overflow-y:auto;background:#fff;border-radius:18px;padding:24px;
   box-shadow:0 32px 80px -20px rgba(12,15,26,.45);display:flex;flex-direction:column;gap:14px;
 }
+.adm-modal.adm-modal-lg{width:min(760px,100%)}
 .adm-modal h3{font-size:18px;font-weight:700;color:#0C0F1A}
 .adm-modal p{font-size:13.5px;color:#475569;line-height:1.58}
 .adm-modal-foot{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:6px}
@@ -2898,6 +2946,7 @@ body.cours-mode #coursesRoot{display:block}
       </div>
     </div>
     <div class="cdetail-body">
+      <div class="cdetail-meta-bar" id="cmMetaBar" style="display:none"></div>
       <p id="cmDesc"></p>
       <div class="cdetail-highlights">
         <h4 data-i="cm_obj_title">Ce que vous allez pratiquer</h4>
@@ -3388,9 +3437,28 @@ body.cours-mode #coursesRoot{display:block}
           </div>
         </section>
 
-        <!-- VIEW 3: FORMATIONS (Read-only 13 Courses) -->
+        <!-- VIEW 3: FORMATIONS (Dynamic CRUD, Visibility, Homepage Order & Categories) -->
         <section class="adm-view" id="admViewFormations">
+          <div class="adm-card" style="margin-bottom:16px">
+            <div class="adm-card-head" style="flex-wrap:wrap;gap:12px">
+              <div>
+                <h3 data-i="adm_fm_title">Gestion des formations</h3>
+                <p data-i="adm_fm_sub">Créez, modifiez, réorganisez, masquez ou supprimez vos formations et catégories. Chaque modification est sauvegardée dans Neon PostgreSQL.</p>
+                <div class="adm-fm-stats" id="admFmStats"></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="adm-btn adm-btn-sm" id="admFmCatsBtn" data-i="adm_fm_cats_btn">Gérer les catégories</button>
+                <button type="button" class="adm-btn adm-btn-sm adm-btn-primary" id="admFmNewBtn" data-i="adm_fm_new_btn">+ Nouvelle formation</button>
+              </div>
+            </div>
+            <div class="adm-fm-toolbar" style="margin-top:14px;margin-bottom:0">
+              <input type="search" class="adm-inp adm-inp-sm" id="admFmSearch" placeholder="Rechercher une formation...">
+              <select class="adm-inp adm-inp-sm" id="admFmCatFilter" aria-label="Catégorie"></select>
+              <select class="adm-inp adm-inp-sm" id="admFmVisFilter" aria-label="Visibilité"></select>
+            </div>
+          </div>
           <div class="adm-courses-grid" id="admCoursesGrid"></div>
+          <div id="admFmEmpty" style="display:none;margin-top:16px"></div>
         </section>
 
         <!-- VIEW 3B: COURS EN LIGNE (Independent E-Learning Management) -->
@@ -3937,139 +4005,11 @@ const SHORTS = [
   { id: '_XQJ4hMRzPI', poster: '/assets/aistudio/imgi_28_Capture-decran-2025-04-03-a-9.48.55_AM-1-e1743670366345_15a1d989.jpeg' }
 ];
 
-/* EXACT 13 courses — 1-to-1 unique real image + verified tools from errochd-pro.com */
-const COURSES = [
-  {
-    id: 'dev-web', cat: 'tech',
-    nameFr: 'Développement Web', nameAr: 'تطوير الويب',
-    tools: 'HTML · CSS · JavaScript',
-    img: '/assets/aistudio/imgi_33_WhatsApp-Image-2026-01-08-at-07.12.43-rhce69blkfummvkafv02fhmhzl1vgd9rnuy7b6nlc4_2ae09a0a.jpeg',
-    descFr: 'Concevez et mettez en ligne des sites et applications web modernes avec des projets pratiques de bout en bout.',
-    descAr: 'صمّم وطوّر مواقع وتطبيقات ويب حديثة من خلال مشاريع تطبيقية متكاملة.',
-    ptsFr: ['Structuration HTML5 et mise en page CSS3 responsive', 'Interactions dynamiques avec JavaScript', 'Bonnes pratiques et mise en ligne de projets'],
-    ptsAr: ['بناء صفحات HTML5 وتصميم متجاوب بـ CSS3', 'تفاعلات ديناميكية باستخدام JavaScript', 'مشاريع عملية ونشر المواقع']
-  },
-  {
-    id: 'wordpress', cat: 'tech',
-    nameFr: 'Création de site web avec WordPress', nameAr: 'إنشاء المواقع بواسطة WordPress',
-    tools: 'WordPress · SEO · E-commerce · Plugins',
-    img: '/assets/aistudio/imgi_35_WhatsApp-Image-2026-01-02-at-08.49.47-2-2-rh21acwe9zjjj6j0lb0x6ypj6tqzepbe1pxsyqemys_e1f0f4da.jpeg',
-    descFr: 'Créez des sites vitrines et boutiques e-commerce professionnelles sur WordPress, du choix des plugins au référencement SEO.',
-    descAr: 'أنشئ مواقع احترافية ومتاجر إلكترونية عبر WordPress مع تهيئة الإضافات وتحسين محركات البحث SEO.',
-    ptsFr: ['Installation, hébergement et configuration des plugins essentiels', 'Création de sites vitrines et boutiques e-commerce', 'Optimisation SEO de base et gestion autonome'],
-    ptsAr: ['التثبيت وإعداد الإضافات الأساسية والاستضافة', 'تصميم مواقع العرض والمتاجر الإلكترونية', 'تحسين محركات البحث SEO وإدارة الموقع باستقلالية']
-  },
-  {
-    id: 'marketing', cat: 'design',
-    nameFr: 'Marketing Digital', nameAr: 'التسويق الرقمي',
-    tools: 'SEO · SEA · Sponsoring / Meta Ads',
-    img: '/assets/aistudio/imgi_36_WhatsApp-Image-2026-01-08-at-08.01.21-rhcf1uob9z3kv1o7yimn8im8rtc064ozc8bpzzt878_7622c0be.jpeg',
-    descFr: 'Maîtrisez la stratégie de contenu, le référencement SEO/SEA et le sponsoring Meta Ads pour développer votre visibilité.',
-    descAr: 'تحكّم في استراتيجيات المحتوى وSEO/SEA وإعلانات Meta Ads الممولة لتنمية حضورك الرقمي.',
-    ptsFr: ['Stratégie éditoriale et animation des réseaux sociaux', 'Bases du référencement naturel (SEO) et payant (SEA)', 'Campagnes de sponsoring Meta Ads et analyse des résultats'],
-    ptsAr: ['استراتيجية المحتوى وإدارة منصات التواصل', 'أساسيات SEO وSEA', 'إدارة حملات Meta Ads الممولة وتحليل النتائج']
-  },
-  {
-    id: 'ia-python', cat: 'tech',
-    nameFr: 'Intelligence Artificielle avec Python', nameAr: 'الذكاء الاصطناعي بـ Python',
-    tools: 'Python · Données · IA appliquée',
-    img: '/assets/aistudio/imgi_37_WhatsApp-Image-2026-01-08-at-08.00.26-rhcf0iqjlf9yexluqfwo7cpqh5wa9keo5n1yivsb0k_0d57e689.jpeg',
-    descFr: 'Initiez-vous à la programmation Python et aux fondamentaux de l\'intelligence artificielle appliquée aux données.',
-    descAr: 'تعلّم أساسيات البرمجة بلغة Python ومبادئ الذكاء الاصطناعي وتطبيقاته العملية.',
-    ptsFr: ['Fondamentaux Python et logique de programmation', 'Manipulation et préparation de jeux de données', 'Premiers modèles et cas pratiques guidés'],
-    ptsAr: ['أساسيات لغة Python ومنطق البرمجة', 'معالجة البيانات وتحليلها', 'بناء نماذج أولية وتطبيقات موجهة']
-  },
-  {
-    id: 'infographie', cat: 'design',
-    nameFr: 'Infographie', nameAr: 'التصميم الغرافيكي',
-    tools: 'Photoshop · Illustrator · InDesign',
-    img: '/assets/aistudio/imgi_38_WhatsApp-Image-2026-01-08-at-08.01.20-2-rhcf1kc36spfbc38mw5qz3868kqytgjxmt5dpy8k3o_4f71a219.jpeg',
-    descFr: 'Développez votre sens créatif avec Photoshop, Illustrator et InDesign pour concevoir des identités visuelles et supports print/web.',
-    descAr: 'طوّر حسّك الإبداعي باستخدام Photoshop وIllustrator وInDesign لتصميم الهويات البصرية والمطبوعات.',
-    ptsFr: ['Retouche et composition visuelle sur Photoshop', 'Création vectorielle de logos et supports sur Illustrator', 'Mise en page professionnelle et print sur InDesign'],
-    ptsAr: ['تعديل الصور والتكوين البصري عبر Photoshop', 'تصميم الشعارات والرسوم المتجهية عبر Illustrator', 'تخطيط الصفحات والمطبوعات عبر InDesign']
-  },
-  {
-    id: 'bureautique', cat: 'design',
-    nameFr: 'Bureautique', nameAr: 'الإعلام الآلي والمكتبية',
-    tools: 'Word · Excel · PowerPoint',
-    img: '/assets/aistudio/imgi_34_IMG_8001-scaled-r353iwug84jg6k6otcvz17xuqm1pgqzx7ltbfwmb44_dac71cf4.jpeg',
-    descFr: 'Acquérez une maîtrise solide de Word, Excel et PowerPoint pour être efficace dans tout environnement de bureau.',
-    descAr: 'أتقن استخدام Word وExcel وPowerPoint لتكون أكثر كفاءة في بيئة العمل المكتبية.',
-    ptsFr: ['Mise en forme professionnelle sur Word', 'Tableaux et formules essentielles sur Excel', 'Présentations claires et structurées sur PowerPoint'],
-    ptsAr: ['تنسيق الوثائق الاحترافية عبر Word', 'الجداول والصيغ الأساسية عبر Excel', 'إنشاء عروض تقديمية واضحة عبر PowerPoint']
-  },
-  {
-    id: 'excel-avance', cat: 'data',
-    nameFr: 'Excel Avancé', nameAr: 'Excel المتقدم',
-    tools: 'Fonctions avancées · TCD · Automatisation',
-    img: '/assets/aistudio/imgi_39_WhatsApp-Image-2026-01-08-at-08.00.28-2-rhcf0xrymrujkp00amepb8x3zbu5oq2djphq7b6090_e645d640.jpeg',
-    descFr: 'Automatisez vos classeurs, exploitez les tableaux croisés dynamiques et construisez des rapports fiables.',
-    descAr: 'أتمت ملفاتك واستغل الجداول المحورية لإعداد تقارير دقيقة ولوحات متابعة عملية.',
-    ptsFr: ['Fonctions avancées de recherche et d\'analyse', 'Tableaux croisés dynamiques et graphiques', 'Nettoyage de données et automatisation'],
-    ptsAr: ['الدوال المتقدمة للبحث والتحليل', 'الجداول المحورية والرسوم البيانية', 'تنظيم البيانات وأتمتة التقارير']
-  },
-  {
-    id: 'power-bi', cat: 'data',
-    nameFr: 'Power BI', nameAr: 'Power BI وتحليل البيانات',
-    tools: 'Power Query · Modélisation · Dashboards',
-    img: '/assets/aistudio/imgi_45_WhatsApp-Image-2026-01-08-at-08.00.27-rhcf0r73axljbf9kd1kbbskvtmql6uc96sxbudfrgk_0fa3a5db.jpeg',
-    descFr: 'Transformez vos données brutes en tableaux de bord interactifs clairs pour faciliter la prise de décision.',
-    descAr: 'حوّل البيانات الخام إلى لوحات تحكم تفاعلية واضحة تدعم اتخاذ القرار.',
-    ptsFr: ['Connexion et transformation via Power Query', 'Modélisation de données et indicateurs clés', 'Conception de dashboards interactifs'],
-    ptsAr: ['ربط وتنظيف البيانات عبر Power Query', 'نمذجة البيانات ومؤشرات الأداء', 'تصميم لوحات قيادة تفاعلية']
-  },
-  {
-    id: 'compta', cat: 'data',
-    nameFr: 'Comptabilité et Gestion Financière', nameAr: 'المحاسبة والتسيير المالي',
-    tools: 'Comptabilité générale · PC Compta · PC Paie',
-    img: '/assets/aistudio/imgi_43_WhatsApp-Image-2026-01-08-at-07.12.44-rhce6e0sim128xdgof179yfsyiepiusfci7mpkgmh0_0f931a27.jpeg',
-    descFr: 'Maîtrisez la comptabilité générale, le suivi financier et les logiciels métiers PC Compta et PC Paie.',
-    descAr: 'أتقن المحاسبة العامة والمتابعة المالية والعمل التطبيقي على برنامجي PC Compta وPC Paie.',
-    ptsFr: ['Enregistrement des opérations et lecture des états financiers', 'Pratique directe sur PC Compta', 'Initiation et traitement de la paie sur PC Paie'],
-    ptsAr: ['تسجيل العمليات المحاسبية وقراءة القوائم المالية', 'تطبيق عملي مباشر على PC Compta', 'إعداد ومعالجة الأجور عبر PC Paie']
-  },
-  {
-    id: 'rh', cat: 'metiers',
-    nameFr: 'Gestion des Ressources Humaines', nameAr: 'تسيير الموارد البشرية',
-    tools: 'GRH · Gestion du personnel · PC Paie',
-    img: '/assets/aistudio/imgi_42_WhatsApp-Image-2026-01-08-at-07.12.42-rhce66i2zxqro1odwbs6q0c47ffrt9ykngzqvcrrus_6945c21f.jpeg',
-    descFr: 'Maîtrisez les processus clés des ressources humaines : recrutement, suivi administratif et traitement sur PC Paie.',
-    descAr: 'أتقن أسس الموارد البشرية: التوظيف، المتابعة الإدارية ومعالجة الأجور عبر PC Paie.',
-    ptsFr: ['Processus de recrutement et intégration', 'Gestion administrative du personnel', 'Traitement pratique de la paie avec PC Paie'],
-    ptsAr: ['مراحل التوظيف والإدماج', 'التسيير الإداري لشؤون الموظفين', 'المعالجة التطبيقية للأجور باستخدام PC Paie']
-  },
-  {
-    id: 'entrepreneuriat', cat: 'metiers',
-    nameFr: 'Entrepreneuriat et Gestion de Projet', nameAr: 'ريادة الأعمال وتسيير المشاريع',
-    tools: 'Plan d\'action · Pilotage · Gestion de projets',
-    img: '/assets/aistudio/imgi_44_WhatsApp-Image-2026-01-08-at-07.12.41-3-rhce5tccc98r5i7i163er3nnw18mtiibxnuy5hba9w_042512ac.jpeg',
-    descFr: 'Structurez votre idée, planifiez vos ressources et pilotez efficacement un projet de sa conception à sa réalisation.',
-    descAr: 'هيكل فكرتك وخطط لمواردك وقد مشروعك بكفاءة من التصور إلى التنفيذ.',
-    ptsFr: ['Définition du modèle économique et plan d\'action', 'Planification des étapes et gestion des priorités', 'Pilotage de l\'exécution et présentation du projet'],
-    ptsAr: ['بناء نموذج العمل وخطة التنفيذ', 'جدولة المراحل وإدارة الأولويات', 'قيادة المشروع وعرضه']
-  },
-  {
-    id: 'agent-accueil', cat: 'metiers',
-    nameFr: "Agent d'accueil", nameAr: 'عون استقبال',
-    tools: 'Accueil physique & téléphonique · Communication',
-    img: '/assets/aistudio/imgi_40_rawpixel-1066968-unsplash-qy8ywkicvylncjz2kpd4dfe8cu2vtzbipwmjofgxqc_89e76752.jpeg',
-    descFr: 'Développez une posture professionnelle irréprochable en accueil physique, téléphonique et orientation des visiteurs.',
-    descAr: 'طوّر مهاراتك المهنية في الاستقبال الحضوري والهاتفي وتوجيه الزوار بلباقة.',
-    ptsFr: ['Techniques d\'accueil physique et téléphonique', 'Communication professionnelle et orientation', 'Organisation administrative du poste d\'accueil'],
-    ptsAr: ['تقنيات الاستقبال الحضوري والهاتفي', 'التواصل المهني والتوجيه', 'تنظيم مكتب الاستقبال']
-  },
-  {
-    id: 'educatrice', cat: 'metiers',
-    nameFr: 'Éducatrice de la Petite Enfance', nameAr: 'مربية الطفولة المبكرة',
-    tools: 'Éveil · Pédagogie · Hygiène & sécurité',
-    img: '/assets/aistudio/imgi_41_WhatsApp-Image-2026-01-08-at-08.01.20-3-rhcf1p1a4yvuxdwevg6vtk1h7i3svy2lbget4c1l8k_6121891b.jpeg',
-    descFr: 'Accompagnez le développement, l\'éveil et la sécurité des jeunes enfants grâce à des méthodes pédagogiques adaptées.',
-    descAr: 'رافق نمو الأطفال الصغار وإيقاظ مهاراتهم في بيئة تربوية آمنة ومحفّزة.',
-    ptsFr: ['Étapes du développement et besoins de l\'enfant', 'Animation d\'activités d\'éveil et pédagogiques', 'Hygiène, sécurité et communication avec les parents'],
-    ptsAr: ['مراحل نمو الطفل واحتياجاته', 'تنشيط الأنشطة التربوية والإيقاظ', 'النظافة والسلامة والتواصل مع الأولياء']
-  }
-];
+/* Dynamic Vocational Formations & Categories — loaded live from Neon PostgreSQL (/api/formations) */
+let COURSES = [];
+let FORMATION_CATEGORIES = [];
+let formationsLoaded = false;
+let formationsLoadFailed = false;
 
 /* Curated Gallery (fast thumbnails -> full original resolution in Lightbox) */
 const GALLERY = [
@@ -4276,7 +4216,9 @@ const T = {
     adm_pass_confirm_lbl: 'Confirmer le mot de passe',
     adm_login_btn: 'Se connecter',
     adm_back_site: 'Retour au site public',
-    adm_auth_db_missing: "Base Neon PostgreSQL non configurée : ajoutez DATABASE_URL dans Settings → Secrets puis relancez l'application.",
+    adm_auth_db_missing: "Base Neon PostgreSQL non configurée : ajoutez DATABASE_URL dans les variables d'environnement / Secrets (Cloudflare Pages → Settings → Environment variables ou AI Studio Secrets) puis redéployez.",
+    adm_auth_db_failed: "DATABASE_URL détectée, mais la connexion à Neon PostgreSQL a échoué. Vérifiez la validité de la chaîne de connexion, le mode SSL et que la base Neon est active.",
+    adm_auth_api_unreachable: "API backend inaccessible (/api/admin/auth/status). Vérifiez que les Cloudflare Pages Functions (/functions) ou le serveur Node.js sont bien déployés avec la dernière version.",
     adm_auth_env_note: 'Authentification sécurisée via la base Neon PostgreSQL et les secrets serveur.',
     adm_auth_setup_note: 'Première exécution : définissez un mot de passe robuste (8 caractères minimum). Ce formulaire sera verrouillé après création.',
     adm_auth_login_note: 'Session serveur chiffrée stockée en mémoire uniquement (expire automatiquement après 24h).',
@@ -4375,6 +4317,81 @@ const T = {
     adm_cc_total: 'Total',
     adm_cc_new: 'Nouvelles',
     adm_cc_30d: '30 derniers jours',
+    adm_fm_title: 'Gestion des formations',
+    adm_fm_sub: 'Créez, modifiez, réorganisez, masquez ou supprimez vos formations et catégories. Chaque changement est enregistré dans Neon PostgreSQL.',
+    adm_fm_new_btn: '+ Nouvelle formation',
+    adm_fm_cats_btn: 'Gérer les catégories',
+    adm_fm_search_ph: 'Rechercher une formation...',
+    adm_fm_all_cats: 'Toutes les catégories',
+    adm_fm_vis_all: 'Tous les statuts',
+    adm_fm_vis_pub: 'Visibles (publiées)',
+    adm_fm_vis_hid: 'Masquées',
+    adm_fm_vis_home: 'Sur la page d’accueil',
+    adm_fm_vis_off_home: 'Hors page d’accueil',
+    adm_fm_st_total: 'Total',
+    adm_fm_st_pub: 'Publiées',
+    adm_fm_st_hid: 'Masquées',
+    adm_fm_st_home: 'Accueil',
+    adm_fm_badge_pub: 'Publiée',
+    adm_fm_badge_hid: 'Masquée',
+    adm_fm_badge_home: 'Accueil',
+    adm_fm_badge_off_home: 'Hors accueil',
+    adm_fm_btn_edit: 'Modifier',
+    adm_fm_btn_del: 'Supprimer',
+    adm_fm_btn_hide: 'Masquer',
+    adm_fm_btn_show: 'Afficher',
+    adm_fm_btn_home_on: 'Afficher accueil',
+    adm_fm_btn_home_off: 'Retirer accueil',
+    adm_fm_btn_reqs: 'Demandes',
+    adm_fm_up: 'Monter',
+    adm_fm_down: 'Descendre',
+    adm_fm_empty: 'Aucune formation ne correspond à votre recherche.',
+    adm_fm_loading: 'Chargement des formations...',
+    adm_fm_modal_new: 'Nouvelle formation',
+    adm_fm_modal_edit: 'Modifier la formation',
+    adm_fm_lbl_name_fr: 'Nom (Français) *',
+    adm_fm_lbl_name_ar: 'Nom (Arabe)',
+    adm_fm_lbl_slug: 'Identifiant URL (slug)',
+    adm_fm_lbl_cat: 'Catégorie / Spécialité *',
+    adm_fm_lbl_tools: 'Outils / Technologies',
+    adm_fm_lbl_price: 'Prix (DZD)',
+    adm_fm_lbl_duration: 'Durée',
+    adm_fm_lbl_modes: 'Modalités',
+    adm_fm_lbl_order: 'Ordre d’affichage',
+    adm_fm_lbl_img: 'Image de couverture',
+    adm_fm_lbl_img_url: 'URL de l’image',
+    adm_fm_upload_btn: 'Téléverser une image',
+    adm_fm_uploading: 'Envoi...',
+    adm_fm_lbl_desc_fr: 'Description (Français)',
+    adm_fm_lbl_desc_ar: 'Description (Arabe)',
+    adm_fm_lbl_pts_fr: 'Points clés du programme (FR — 1 par ligne)',
+    adm_fm_lbl_pts_ar: 'Points clés du programme (AR — 1 par ligne)',
+    adm_fm_chk_pub: 'Publiée (visible sur le site & inscriptions)',
+    adm_fm_chk_home: 'Afficher sur la page d’accueil',
+    adm_fm_save: 'Enregistrer',
+    adm_fm_create: 'Créer la formation',
+    adm_fm_cancel: 'Annuler',
+    adm_fm_saved: 'Formation enregistrée avec succès.',
+    adm_fm_created: 'Formation créée avec succès.',
+    adm_fm_deleted: 'Formation supprimée avec succès.',
+    adm_fm_reordered: 'Ordre mis à jour.',
+    adm_fm_del_title: 'Supprimer cette formation ?',
+    adm_fm_del_desc: 'Cette action supprimera définitivement la formation de la base de données. Les anciennes demandes d’inscription resteront conservées.',
+    adm_fm_cats_title: 'Gérer les catégories et spécialités',
+    adm_fm_cats_desc: 'Ajoutez, modifiez, réorganisez ou supprimez les catégories liées aux formations.',
+    adm_fm_cat_fr: 'Nom (Français)',
+    adm_fm_cat_ar: 'Nom (Arabe)',
+    adm_fm_cat_add: 'Ajouter',
+    adm_fm_cat_saved: 'Catégorie mise à jour.',
+    adm_fm_cat_created: 'Catégorie ajoutée.',
+    adm_fm_cat_deleted: 'Catégorie supprimée.',
+    adm_fm_cat_del_title: 'Supprimer cette catégorie ?',
+    adm_fm_cat_reassign: 'Réassigner les formations liées vers :',
+    adm_fm_price_free: 'Sur devis / Non défini',
+    fm_empty_public: 'Aucune formation disponible dans cette catégorie pour le moment.',
+    fm_load_error: 'Impossible de charger les formations depuis le serveur.',
+    adm_fm_err_name: 'Le nom en français est obligatoire.',
+    adm_fm_err_cat: 'Veuillez sélectionner une catégorie.',
     adm_st_info_title: 'État de la base de données',
     adm_st_notice_ok: 'Toutes les demandes sont persistées dans Neon PostgreSQL avec requêtes paramétrées et références uniques atomiques.',
     adm_st_notice_warn: 'La base de données Neon PostgreSQL est actuellement inaccessible. Vérifiez DATABASE_URL dans Settings → Secrets.',
@@ -4735,7 +4752,9 @@ const T = {
     adm_pass_confirm_lbl: 'تأكيد كلمة المرور',
     adm_login_btn: 'تسجيل الدخول',
     adm_back_site: 'العودة إلى الموقع',
-    adm_auth_db_missing: 'قاعدة Neon PostgreSQL غير مهيأة بعد: أضف DATABASE_URL في Settings → Secrets ثم أعد تشغيل التطبيق.',
+    adm_auth_db_missing: 'قاعدة Neon PostgreSQL غير مهيأة بعد: أضف DATABASE_URL في متغيرات البيئة / Secrets (في Cloudflare Pages عبر Settings → Environment variables أو في AI Studio Secrets) ثم أعد النشر.',
+    adm_auth_db_failed: 'تم العثور على DATABASE_URL لكن فشل الاتصال بقاعدة Neon PostgreSQL. تحقق من صحة رابط الاتصال وإعدادات SSL وأن قاعدة Neon نشطة.',
+    adm_auth_api_unreachable: 'تعذر الوصول إلى خادم API (/api/admin/auth/status). تأكد من نشر Cloudflare Pages Functions (/functions) أو خادم Node.js بأحدث نسخة.',
     adm_auth_env_note: 'مصادقة آمنة مرتبطة بقاعدة Neon PostgreSQL وإعدادات الخادم.',
     adm_auth_setup_note: 'التشغيل الأول: اختر كلمة مرور قوية (8 أحرف على الأقل). سيتم قفل هذا النموذج بعد الإنشاء.',
     adm_auth_login_note: 'جلسة خادم آمنة تُحفظ في الذاكرة فقط (تنتهي تلقائياً بعد 24 ساعة).',
@@ -4834,6 +4853,81 @@ const T = {
     adm_cc_total: 'الإجمالي',
     adm_cc_new: 'جديدة',
     adm_cc_30d: 'آخر 30 يوماً',
+    adm_fm_title: 'إدارة التكوينات المهنية',
+    adm_fm_sub: 'أنشئ، عدّل، رتّب، أخفِ أو احذف التكوينات والفئات المرتبطة بها. كل تغيير يُحفظ مباشرة في قاعدة بيانات Neon PostgreSQL.',
+    adm_fm_new_btn: '+ تكوين جديد',
+    adm_fm_cats_btn: 'إدارة الفئات',
+    adm_fm_search_ph: 'ابحث عن تكوين...',
+    adm_fm_all_cats: 'كل الفئات',
+    adm_fm_vis_all: 'جميع الحالات',
+    adm_fm_vis_pub: 'ظاهرة (منشورة)',
+    adm_fm_vis_hid: 'مخفية',
+    adm_fm_vis_home: 'ظاهرة بالصفحة الرئيسية',
+    adm_fm_vis_off_home: 'غير معروضة بالصفحة الرئيسية',
+    adm_fm_st_total: 'الإجمالي',
+    adm_fm_st_pub: 'منشورة',
+    adm_fm_st_hid: 'مخفية',
+    adm_fm_st_home: 'بالرئيسية',
+    adm_fm_badge_pub: 'منشور',
+    adm_fm_badge_hid: 'مخفي',
+    adm_fm_badge_home: 'بالرئيسية',
+    adm_fm_badge_off_home: 'مخفي بالرئيسية',
+    adm_fm_btn_edit: 'تعديل',
+    adm_fm_btn_del: 'حذف',
+    adm_fm_btn_hide: 'إخفاء',
+    adm_fm_btn_show: 'إظهار',
+    adm_fm_btn_home_on: 'إظهار بالرئيسية',
+    adm_fm_btn_home_off: 'إزالة من الرئيسية',
+    adm_fm_btn_reqs: 'الطلبات',
+    adm_fm_up: 'أعلى',
+    adm_fm_down: 'أسفل',
+    adm_fm_empty: 'لا توجد تكوينات مطابقة لبحثك.',
+    adm_fm_loading: 'جاري تحميل التكوينات...',
+    adm_fm_modal_new: 'إضافة تكوين جديد',
+    adm_fm_modal_edit: 'تعديل بيانات التكوين',
+    adm_fm_lbl_name_fr: 'الاسم (بالفرنسية) *',
+    adm_fm_lbl_name_ar: 'الاسم (بالعربية)',
+    adm_fm_lbl_slug: 'المعرّف في الرابط (Slug)',
+    adm_fm_lbl_cat: 'الفئة / التخصص *',
+    adm_fm_lbl_tools: 'الأدوات / التقنيات',
+    adm_fm_lbl_price: 'السعر (دج)',
+    adm_fm_lbl_duration: 'المدة',
+    adm_fm_lbl_modes: 'أنماط التكوين',
+    adm_fm_lbl_order: 'ترتيب الظهور',
+    adm_fm_lbl_img: 'صورة التكوين',
+    adm_fm_lbl_img_url: 'رابط الصورة',
+    adm_fm_upload_btn: 'رفع صورة من الجهاز',
+    adm_fm_uploading: 'جاري الرفع...',
+    adm_fm_lbl_desc_fr: 'الوصف (بالفرنسية)',
+    adm_fm_lbl_desc_ar: 'الوصف (بالعربية)',
+    adm_fm_lbl_pts_fr: 'محاور البرنامج (بالفرنسية — سطر لكل نقطة)',
+    adm_fm_lbl_pts_ar: 'محاور البرنامج (بالعربية — سطر لكل نقطة)',
+    adm_fm_chk_pub: 'منشور (ظاهر في الموقع ونموذج التسجيل)',
+    adm_fm_chk_home: 'عرض في الصفحة الرئيسية',
+    adm_fm_save: 'حفظ التعديلات',
+    adm_fm_create: 'إنشاء التكوين',
+    adm_fm_cancel: 'إلغاء',
+    adm_fm_saved: 'تم حفظ تعديلات التكوين بنجاح.',
+    adm_fm_created: 'تم إنشاء التكوين بنجاح.',
+    adm_fm_deleted: 'تم حذف التكوين بنجاح.',
+    adm_fm_reordered: 'تم تحديث الترتيب بنجاح.',
+    adm_fm_del_title: 'تأكيد حذف التكوين؟',
+    adm_fm_del_desc: 'سيتم حذف هذا التكوين نهائياً من قاعدة البيانات. ستبقى طلبات التسجيل السابقة محفوظة.',
+    adm_fm_cats_title: 'إدارة الفئات والتخصصات',
+    adm_fm_cats_desc: 'أضف، عدّل، رتّب أو احذف الفئات والتخصصات المرتبطة بالتكوينات.',
+    adm_fm_cat_fr: 'الاسم (بالفرنسية)',
+    adm_fm_cat_ar: 'الاسم (بالعربية)',
+    adm_fm_cat_add: 'إضافة فئة',
+    adm_fm_cat_saved: 'تم تحديث الفئة.',
+    adm_fm_cat_created: 'تمت إضافة الفئة.',
+    adm_fm_cat_deleted: 'تم حذف الفئة.',
+    adm_fm_cat_del_title: 'تأكيد حذف الفئة؟',
+    adm_fm_cat_reassign: 'نقل التكوينات المرتبطة إلى فئة:',
+    adm_fm_price_free: 'غير محدد',
+    fm_empty_public: 'لا توجد تكوينات متاحة في هذه الفئة حالياً.',
+    fm_load_error: 'تعذّر تحميل التكوينات من الخادم.',
+    adm_fm_err_name: 'الاسم بالفرنسية مطلوب.',
+    adm_fm_err_cat: 'يرجى اختيار فئة.',
     adm_st_info_title: 'حالة قاعدة البيانات',
     adm_st_notice_ok: 'يتم حفظ جميع الطلبات في Neon PostgreSQL عبر استعلامات آمنة ومراجع متسلسلة فريدة.',
     adm_st_notice_warn: 'قاعدة Neon PostgreSQL غير متصلة حالياً. تحقق من إضافة DATABASE_URL في Settings → Secrets.',
@@ -5112,8 +5206,9 @@ const T = {
 };
 const tr = k => (T[lang] && T[lang][k] !== undefined) ? T[lang][k] : k;
 const courseLabel = nameFr => {
-  const c = COURSES.find(x => x.nameFr === nameFr);
-  return c ? (lang === 'ar' ? c.nameAr : c.nameFr) : nameFr;
+  const c = COURSES.find(x => x.nameFr === nameFr)
+    || (typeof admFormations !== 'undefined' ? admFormations.find(x => x.nameFr === nameFr) : null);
+  return c ? (lang === 'ar' ? (c.nameAr || c.nameFr) : c.nameFr) : nameFr;
 };
 const optLabel = (arr, val) => {
   const o = arr.find(x => x.val === val);
@@ -5238,13 +5333,55 @@ function isValidEmail(raw) {
 /* ============================================================================
    5. RENDER DYNAMIC SECTIONS (Courses, Shorts, Methodology, Gallery, Partners)
    ============================================================================ */
-/* Courses Grid + Filter Bar (Zero-Pill Editorial Metadata) */
+/* Courses Grid + Filter Bar (Live from Neon PostgreSQL) */
 let activeCourseCat = 'all';
-const catName = cat => tr(`cat_${cat}`);
+const catName = cat => {
+  if (cat === 'all') return tr('cat_all');
+  const found = FORMATION_CATEGORIES.find(c => c.slug === cat);
+  if (found) return lang === 'ar' ? (found.nameAr || found.nameFr) : found.nameFr;
+  const fallbackKey = `cat_${cat}`;
+  return (T[lang] && T[lang][fallbackKey] !== undefined) ? T[lang][fallbackKey] : cat;
+};
+function fmtFormationPrice(dzd) {
+  const n = Number(dzd || 0);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  return n.toLocaleString(lang === 'ar' ? 'ar-DZ' : 'fr-FR').replace(/\u202f/g, ' ') + (lang === 'ar' ? ' دج' : ' DZD');
+}
+async function loadPublicFormations() {
+  try {
+    const res = await fetch('/api/formations', { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    COURSES = Array.isArray(data.formations) ? data.formations : [];
+    FORMATION_CATEGORIES = Array.isArray(data.categories) ? data.categories : [];
+    formationsLoaded = true;
+    formationsLoadFailed = false;
+    if (activeCourseCat !== 'all' && !FORMATION_CATEGORIES.some(c => c.slug === activeCourseCat)) {
+      activeCourseCat = 'all';
+    }
+    renderCourseFilters();
+    renderCourses();
+    if (typeof courseCombo !== 'undefined' && courseCombo && courseCombo.classList.contains('open')) {
+      renderCourseOptions(courseSearch.value);
+    }
+    if (typeof admPopulateFilterSelects === 'function' && admAuthenticated) {
+      admPopulateFilterSelects();
+    }
+  } catch {
+    formationsLoaded = true;
+    formationsLoadFailed = true;
+    renderCourseFilters();
+    renderCourses();
+  }
+}
 function renderCourseFilters() {
   const wrap = document.getElementById('courseFilters');
+  if (!wrap) return;
   wrap.innerHTML = '';
-  ['all', 'tech', 'design', 'data', 'metiers'].forEach(cat => {
+  const homeCourses = COURSES.filter(c => c.showOnHome !== false);
+  const usedCats = new Set(homeCourses.map(c => c.cat));
+  const cats = ['all', ...FORMATION_CATEGORIES.map(c => c.slug).filter(s => usedCats.has(s) || !homeCourses.length)];
+  cats.forEach(cat => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'filter-btn' + (activeCourseCat === cat ? ' on' : '');
@@ -5257,8 +5394,19 @@ function renderCourseFilters() {
 }
 function renderCourses() {
   const grid = document.getElementById('coursesGrid');
+  if (!grid) return;
   grid.innerHTML = '';
-  const list = activeCourseCat === 'all' ? COURSES : COURSES.filter(c => c.cat === activeCourseCat);
+  const homeCourses = COURSES.filter(c => c.showOnHome !== false);
+  const list = activeCourseCat === 'all' ? homeCourses : homeCourses.filter(c => c.cat === activeCourseCat);
+  if (!list.length) {
+    const empty = document.createElement('p');
+    empty.style.cssText = 'grid-column:1/-1;text-align:center;color:var(--muted);padding:32px 16px;font-size:15px';
+    empty.textContent = !formationsLoaded
+      ? tr('adm_fm_loading')
+      : (formationsLoadFailed ? tr('fm_load_error') : tr('fm_empty_public'));
+    grid.appendChild(empty);
+    return;
+  }
   list.forEach(course => {
     const card = document.createElement('article');
     card.className = 'ccard';
@@ -5266,10 +5414,11 @@ function renderCourses() {
     const media = document.createElement('div');
     media.className = 'ccard-media';
     const img = document.createElement('img');
-    img.src = course.img;
-    img.alt = lang === 'ar' ? course.nameAr : course.nameFr;
+    img.src = course.img || '/assets/aistudio/imgi_33_WhatsApp-Image-2026-01-08-at-07.12.43-rhce69blkfummvkafv02fhmhzl1vgd9rnuy7b6nlc4_2ae09a0a.jpeg';
+    img.alt = lang === 'ar' ? (course.nameAr || course.nameFr) : course.nameFr;
     img.loading = 'lazy';
     img.decoding = 'async';
+    img.onerror = () => { img.onerror = null; img.style.visibility = 'hidden'; };
     media.appendChild(img);
 
     const body = document.createElement('div');
@@ -5281,21 +5430,21 @@ function renderCourses() {
     catSpan.className = 'cat-txt';
     catSpan.textContent = catName(course.cat);
     const sep1 = document.createElement('span'); sep1.className = 'sep'; sep1.setAttribute('aria-hidden', 'true'); sep1.textContent = '·';
-    const prac = document.createElement('span'); prac.textContent = tr('meta_practice');
+    const prac = document.createElement('span'); prac.textContent = course.duration || tr('meta_practice');
     const sep2 = document.createElement('span'); sep2.className = 'sep'; sep2.setAttribute('aria-hidden', 'true'); sep2.textContent = '·';
-    const modes = document.createElement('span'); modes.textContent = tr('meta_modes');
+    const modes = document.createElement('span'); modes.textContent = course.modes || tr('meta_modes');
     metaTop.append(catSpan, sep1, prac, sep2, modes);
 
     const h3 = document.createElement('h3');
-    h3.textContent = lang === 'ar' ? course.nameAr : course.nameFr;
+    h3.textContent = lang === 'ar' ? (course.nameAr || course.nameFr) : course.nameFr;
     const p = document.createElement('p');
-    p.textContent = lang === 'ar' ? course.descAr : course.descFr;
+    p.textContent = lang === 'ar' ? (course.descAr || course.descFr) : course.descFr;
 
     const tools = document.createElement('div');
     tools.className = 'ccard-tools';
     const tLbl = document.createElement('span');
     tLbl.textContent = tr('tools_lbl') + ' ';
-    const tVal = document.createTextNode(course.tools);
+    const tVal = document.createTextNode(course.tools || '');
     tools.append(tLbl, tVal);
 
     const acts = document.createElement('div');
@@ -5312,7 +5461,9 @@ function renderCourses() {
     btnEnroll.onclick = () => openRegModal({ course: course.nameFr }, btnEnroll);
     acts.append(btnDetail, btnEnroll);
 
-    body.append(metaTop, h3, p, tools, acts);
+    body.append(metaTop, h3, p);
+    if (course.tools) body.append(tools);
+    body.append(acts);
     card.append(media, body);
     grid.appendChild(card);
   });
@@ -5496,14 +5647,37 @@ let selectedModalCourse = null;
 function openCourseModal(course, trigger) {
   selectedModalCourse = course;
   lastTrigger = trigger || document.activeElement;
-  document.getElementById('cmImg').src = course.img;
-  document.getElementById('cmImg').alt = lang === 'ar' ? course.nameAr : course.nameFr;
-  document.getElementById('cmCat').textContent = `${catName(course.cat)} · ${course.tools}`;
-  document.getElementById('cmTitle').textContent = lang === 'ar' ? course.nameAr : course.nameFr;
-  document.getElementById('cmDesc').textContent = lang === 'ar' ? course.descAr : course.descFr;
+  const cmImg = document.getElementById('cmImg');
+  cmImg.src = course.img || '';
+  cmImg.alt = lang === 'ar' ? (course.nameAr || course.nameFr) : course.nameFr;
+  document.getElementById('cmCat').textContent = course.tools ? `${catName(course.cat)} · ${course.tools}` : catName(course.cat);
+  document.getElementById('cmTitle').textContent = lang === 'ar' ? (course.nameAr || course.nameFr) : course.nameFr;
+  document.getElementById('cmDesc').textContent = lang === 'ar' ? (course.descAr || course.descFr) : course.descFr;
+
+  const metaBar = document.getElementById('cmMetaBar');
+  if (metaBar) {
+    metaBar.textContent = '';
+    const items = [];
+    const priceStr = fmtFormationPrice(course.price);
+    if (priceStr) items.push([lang === 'ar' ? 'السعر:' : 'Tarif :', priceStr]);
+    if (course.duration) items.push([lang === 'ar' ? 'المدة:' : 'Durée :', course.duration]);
+    if (course.modes) items.push([lang === 'ar' ? 'النمط:' : 'Format :', course.modes]);
+    if (items.length) {
+      items.forEach(([lbl, val]) => {
+        const sp = document.createElement('span');
+        sp.append(document.createTextNode(lbl + ' '), Object.assign(document.createElement('strong'), { textContent: val }));
+        metaBar.appendChild(sp);
+      });
+      metaBar.style.display = 'flex';
+    } else {
+      metaBar.style.display = 'none';
+    }
+  }
+
   const ul = document.getElementById('cmPoints');
   ul.innerHTML = '';
-  (lang === 'ar' ? course.ptsAr : course.ptsFr).forEach(pt => {
+  const pts = (lang === 'ar' ? (course.ptsAr && course.ptsAr.length ? course.ptsAr : course.ptsFr) : course.ptsFr) || [];
+  pts.forEach(pt => {
     const li = document.createElement('li');
     li.textContent = pt;
     ul.appendChild(li);
@@ -5595,7 +5769,7 @@ let comboFocusIdx = -1;
 function renderCourseOptions(query = '') {
   const q = query.trim().toLowerCase();
   const matches = COURSES.filter(c =>
-    !q || c.nameFr.toLowerCase().includes(q) || c.nameAr.toLowerCase().includes(q) || c.tools.toLowerCase().includes(q)
+    !q || (c.nameFr || '').toLowerCase().includes(q) || (c.nameAr || '').toLowerCase().includes(q) || (c.tools || '').toLowerCase().includes(q)
   );
   courseList.innerHTML = '';
   comboFocusIdx = -1;
@@ -5980,6 +6154,7 @@ async function openRegModal(preselect = {}, trigger = null) {
   lastTrigger = trigger || document.activeElement;
   if (submittedRecord) resetWizardState();
   prefillWizardFromStudent();
+  if (!formationsLoaded && typeof loadPublicFormations === 'function') await loadPublicFormations();
   if (preselect.course && COURSES.some(c => c.nameFr === preselect.course)) formState.course = preselect.course;
   if (preselect.mode && MODES.some(m => m.val === preselect.mode)) formState.mode = preselect.mode;
   hydrateInputsFromState();
@@ -6435,6 +6610,8 @@ let admAuthenticated = false;
 let admUser = '';
 let admDbConfigured = false;
 let admDbConnected = false;
+let admApiUnreachable = false;
+let admDbErrorCode = '';
 let admSetupRequired = false;
 let admRoute = 'dashboard';
 let admPublicScrollY = 0;
@@ -6519,8 +6696,11 @@ const admCsvCell = v => {
   return s;
 };
 const admCatLabel = cat => {
+  const found = (typeof admFormCategories !== 'undefined' ? admFormCategories : []).find(c => c.slug === cat)
+    || FORMATION_CATEGORIES.find(c => c.slug === cat);
+  if (found) return lang === 'ar' ? (found.nameAr || found.nameFr) : found.nameFr;
   const m = { tech: 'cat_tech', design: 'cat_design', data: 'cat_data', metiers: 'cat_metiers' };
-  return tr(m[cat] || 'cat_all');
+  return m[cat] ? tr(m[cat]) : (cat || tr('cat_all'));
 };
 const admModeLabel = val => (val ? optLabel(MODES, val) : tr('adm_not_set'));
 const admHeardLabel = val => (val ? optLabel(HEARD_FROM, val) : tr('adm_not_set'));
@@ -6570,10 +6750,14 @@ function admToast(msg, type = 'info', opts = {}) {
 }
 
 /* Modal System */
-function admOpenModal({ title, text, extra, buttons }) {
+function admOpenModal({ title, text, extra, buttons, wide }) {
   const ov = $a('admModalOv');
+  const box = ov.querySelector('.adm-modal');
+  if (box) box.classList.toggle('adm-modal-lg', Boolean(wide));
   $a('admModalTitle').textContent = title || '';
-  $a('admModalText').textContent = text || '';
+  const txtEl = $a('admModalText');
+  txtEl.textContent = text || '';
+  txtEl.style.display = text ? '' : 'none';
   const ex = $a('admModalExtra');
   ex.textContent = '';
   if (extra) ex.append(extra);
@@ -6588,15 +6772,21 @@ function admOpenModal({ title, text, extra, buttons }) {
     };
     foot.append(btn);
   }
-  admModalCloseHandler = () => { ov.classList.remove('open'); ov.setAttribute('aria-hidden', 'true'); };
+  admModalCloseHandler = () => {
+    ov.classList.remove('open');
+    ov.setAttribute('aria-hidden', 'true');
+    if (box) box.classList.remove('adm-modal-lg');
+  };
   ov.classList.add('open');
   ov.setAttribute('aria-hidden', 'false');
 }
 function admCloseModal() {
   if (admModalCloseHandler) admModalCloseHandler();
   else {
-    $a('admModalOv').classList.remove('open');
-    $a('admModalOv').setAttribute('aria-hidden', 'true');
+    const ov = $a('admModalOv');
+    ov.classList.remove('open');
+    ov.setAttribute('aria-hidden', 'true');
+    ov.querySelector('.adm-modal')?.classList.remove('adm-modal-lg');
   }
 }
 
@@ -6700,13 +6890,27 @@ function admUpdateBanner() {
 function admUpdateAuthCopy() {
   const t = $a('admAuthTitle'), s = $a('admAuthSub'), cw = $a('admPassConfirmWrap'), sb = $a('admAuthSubmit'), nt = $a('admAuthNotice');
   if (!t || !s || !cw || !sb || !nt) return;
-  if (!admDbConfigured || !admDbConnected) {
+  if (admApiUnreachable) {
+    t.textContent = tr('adm_login_title');
+    s.textContent = tr('adm_login_sub');
+    cw.style.display = 'none';
+    sb.textContent = tr('adm_login_btn');
+    sb.disabled = true;
+    nt.textContent = tr('adm_auth_api_unreachable');
+  } else if (!admDbConfigured) {
     t.textContent = tr('adm_login_title');
     s.textContent = tr('adm_login_sub');
     cw.style.display = 'none';
     sb.textContent = tr('adm_login_btn');
     sb.disabled = true;
     nt.textContent = tr('adm_auth_db_missing');
+  } else if (!admDbConnected) {
+    t.textContent = tr('adm_login_title');
+    s.textContent = tr('adm_login_sub');
+    cw.style.display = 'none';
+    sb.textContent = tr('adm_login_btn');
+    sb.disabled = true;
+    nt.textContent = tr('adm_auth_db_failed') + (admDbErrorCode ? ` (${admDbErrorCode})` : '');
   } else if (admSetupRequired) {
     t.textContent = tr('adm_setup_title');
     s.textContent = tr('adm_setup_sub');
@@ -6727,12 +6931,25 @@ async function admCheckAuthAndShow() {
   $a('admShell').style.display = 'none';
   $a('admAuthView').style.display = 'flex';
   $a('admAuthErr').classList.remove('show');
+  admApiUnreachable = false;
+  admDbErrorCode = '';
   try {
     const headers = admToken ? { Authorization: `Bearer ${admToken}` } : {};
     const res = await rpFetch('/api/admin/auth/status', { headers });
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (!res.ok || !ct.includes('application/json')) {
+      admApiUnreachable = true;
+      admDbConnected = false;
+      admAuthenticated = false;
+      admUpdateAuthCopy();
+      admUpdateBanner();
+      return;
+    }
     const status = await res.json();
+    admApiUnreachable = false;
     admDbConfigured = Boolean(status.dbConfigured);
     admDbConnected = Boolean(status.dbConnected);
+    admDbErrorCode = typeof status.dbError === 'string' ? status.dbError : '';
     admSetupRequired = Boolean(status.setupRequired);
     if (status.authenticated) {
       admAuthenticated = true;
@@ -6746,6 +6963,7 @@ async function admCheckAuthAndShow() {
     admUpdateAuthCopy();
     admUpdateBanner();
   } catch {
+    admApiUnreachable = true;
     admDbConnected = false;
     admAuthenticated = false;
     admUpdateAuthCopy();
@@ -6898,7 +7116,7 @@ function admRenderActiveView() {
   if (admRoute === 'dashboard') admRenderDashboard();
   else if (admRoute === 'demandes') admRenderDemandes();
   else if (admRoute === 'etudiants') admRenderStudents();
-  else if (admRoute === 'formations') admRenderFormations();
+  else if (admRoute === 'formations') admLoadFormations();
   else if (admRoute === 'cours') admCrsLoadList();
   else if (admRoute === 'parametres') admRenderSettings();
 }
@@ -7199,7 +7417,8 @@ function admPopulateFilterSelects() {
     sel.value = current || '';
   };
   fillSel('admFStatus', ADM_STATUSES.map(s => ({ value: s, label: admStatusLabel(s) })), admFilters.status);
-  fillSel('admFCourse', COURSES.map(c => ({ value: c.nameFr, label: lang === 'ar' ? c.nameAr : c.nameFr })), admFilters.course);
+  const filterCourses = (typeof admFormations !== 'undefined' && admFormations.length) ? admFormations : COURSES;
+  fillSel('admFCourse', filterCourses.map(c => ({ value: c.nameFr, label: lang === 'ar' ? (c.nameAr || c.nameFr) : c.nameFr })), admFilters.course);
   fillSel('admFMode', MODES.map(m => ({ value: m.val, label: lang === 'ar' ? m.ar : m.fr })), admFilters.mode);
   fillSel('admFWilaya', WILAYAS.map(w => ({ value: w, label: w })), admFilters.wilaya);
   fillSel('admFSource', [{ value: 'inscription', label: tr('adm_src_inscription') }, { value: 'contact', label: tr('adm_src_contact') }], admFilters.source);
@@ -7775,53 +7994,677 @@ function admRenderDrawerContent(id) {
 }
 
 /* ============================================================================
-   VIEW 3: FORMATIONS (Read-only 13 Courses + Hand-coded SVG Sparklines)
+   VIEW 3: FORMATIONS (Full Dynamic CRUD, Visibility, Home Toggle, Reorder & Categories)
    ============================================================================ */
-function admRenderFormations() {
+let admFormations = [];
+let admFormCategories = [];
+let admFmSearchQ = '';
+let admFmCatVal = '';
+let admFmVisVal = '';
+let admFmBound = false;
+
+function admBindFormationsControls() {
+  if (admFmBound) return;
+  admFmBound = true;
+  $a('admFmNewBtn')?.addEventListener('click', () => admOpenFormationModal(null));
+  $a('admFmCatsBtn')?.addEventListener('click', () => admOpenCategoriesModal());
+  $a('admFmSearch')?.addEventListener('input', e => {
+    admFmSearchQ = e.target.value || '';
+    admRenderFormations();
+  });
+  $a('admFmCatFilter')?.addEventListener('change', e => {
+    admFmCatVal = e.target.value || '';
+    admRenderFormations();
+  });
+  $a('admFmVisFilter')?.addEventListener('change', e => {
+    admFmVisVal = e.target.value || '';
+    admRenderFormations();
+  });
+}
+
+async function admLoadFormations() {
+  admBindFormationsControls();
   const grid = $a('admCoursesGrid');
+  if (grid && !admFormations.length) {
+    grid.textContent = '';
+    const loading = admEl('div', 'adm-empty', tr('adm_fm_loading'));
+    loading.style.gridColumn = '1 / -1';
+    grid.append(loading);
+  }
+  try {
+    const data = await admApi('/api/admin/formations');
+    admFormations = Array.isArray(data.formations) ? data.formations : [];
+    admFormCategories = Array.isArray(data.categories) ? data.categories : [];
+    admPopulateFormationsToolbar();
+    admRenderFormations();
+  } catch (err) {
+    admToast(err.message || tr('adm_toast_err'), 'error');
+    admRenderFormations();
+  }
+}
+
+function admPopulateFormationsToolbar() {
+  const s = $a('admFmSearch');
+  if (s) s.placeholder = tr('adm_fm_search_ph');
+  const catSel = $a('admFmCatFilter');
+  if (catSel) {
+    const cur = admFmCatVal;
+    catSel.textContent = '';
+    const allOpt = admEl('option', '', tr('adm_fm_all_cats')); allOpt.value = '';
+    catSel.append(allOpt);
+    for (const c of admFormCategories) {
+      const o = admEl('option', '', lang === 'ar' ? (c.nameAr || c.nameFr) : c.nameFr);
+      o.value = c.slug;
+      catSel.append(o);
+    }
+    catSel.value = admFormCategories.some(c => c.slug === cur) ? cur : '';
+    admFmCatVal = catSel.value;
+  }
+  const visSel = $a('admFmVisFilter');
+  if (visSel) {
+    const cur = admFmVisVal;
+    visSel.textContent = '';
+    [
+      ['', 'adm_fm_vis_all'],
+      ['published', 'adm_fm_vis_pub'],
+      ['hidden', 'adm_fm_vis_hid'],
+      ['home', 'adm_fm_vis_home'],
+      ['off_home', 'adm_fm_vis_off_home']
+    ].forEach(([val, key]) => {
+      const o = admEl('option', '', tr(key));
+      o.value = val;
+      visSel.append(o);
+    });
+    visSel.value = cur;
+  }
+}
+
+function admRenderFormations() {
+  admBindFormationsControls();
+  admPopulateFormationsToolbar();
+  const grid = $a('admCoursesGrid');
+  const emptyBox = $a('admFmEmpty');
+  const statsBox = $a('admFmStats');
+  if (!grid) return;
+
+  if (statsBox) {
+    statsBox.textContent = '';
+    const totalCount = admFormations.length;
+    const pubCount = admFormations.filter(f => f.isPublished).length;
+    const hidCount = totalCount - pubCount;
+    const homeCount = admFormations.filter(f => f.isPublished && f.showOnHome !== false).length;
+    [
+      [tr('adm_fm_st_total'), totalCount],
+      [tr('adm_fm_st_pub'), pubCount],
+      [tr('adm_fm_st_hid'), hidCount],
+      [tr('adm_fm_st_home'), homeCount]
+    ].forEach(([lbl, val]) => {
+      const sp = admEl('span', 'adm-fm-stat');
+      sp.append(admEl('b', '', String(val)), admEl('span', '', lbl));
+      statsBox.append(sp);
+    });
+  }
+
+  const q = admFmSearchQ.trim().toLowerCase();
+  const filtered = admFormations.filter(f => {
+    if (admFmCatVal && f.cat !== admFmCatVal) return false;
+    if (admFmVisVal === 'published' && !f.isPublished) return false;
+    if (admFmVisVal === 'hidden' && f.isPublished) return false;
+    if (admFmVisVal === 'home' && !(f.isPublished && f.showOnHome !== false)) return false;
+    if (admFmVisVal === 'off_home' && f.showOnHome !== false) return false;
+    if (q) {
+      const hay = `${f.nameFr} ${f.nameAr} ${f.tools} ${f.id} ${f.categoryNameFr} ${f.categoryNameAr}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
   grid.textContent = '';
-  for (const c of COURSES) {
+  if (!filtered.length) {
+    if (emptyBox) {
+      emptyBox.style.display = 'block';
+      emptyBox.textContent = '';
+      const eCard = admEl('div', 'adm-empty');
+      eCard.append(admEl('h3', '', tr('adm_fm_empty')));
+      const addB = admEl('button', 'adm-btn adm-btn-sm adm-btn-primary', tr('adm_fm_new_btn'));
+      addB.type = 'button';
+      addB.onclick = () => admOpenFormationModal(null);
+      eCard.append(addB);
+      emptyBox.append(eCard);
+    }
+    return;
+  }
+  if (emptyBox) emptyBox.style.display = 'none';
+
+  const canReorder = !q && !admFmCatVal && !admFmVisVal;
+
+  filtered.forEach((c, idx) => {
     const matches = admRequests.filter(r => r.course === c.nameFr);
-    const total = matches.length;
-    const nw = matches.filter(r => r.status === 'nouveau').length;
+    const total = Number(c.totalRequests ?? matches.length);
+    const nw = Number(c.newRequests ?? matches.filter(r => r.status === 'nouveau').length);
     const daily = admBuildDailyCounts(matches, 30);
     const maxV = Math.max(...daily.map(d => d.count), 1);
 
-    const card = admEl('button', 'adm-course-card');
-    card.type = 'button';
-    card.onclick = () => {
+    const card = admEl('article', `adm-course-card${c.isPublished ? '' : ' is-hidden'}`);
+
+    // Thumbnail & badges
+    const thumb = admEl('div', 'adm-fm-thumb');
+    const img = document.createElement('img');
+    img.src = c.img || '/assets/aistudio/imgi_33_WhatsApp-Image-2026-01-08-at-07.12.43-rhce69blkfummvkafv02fhmhzl1vgd9rnuy7b6nlc4_2ae09a0a.jpeg';
+    img.alt = lang === 'ar' ? (c.nameAr || c.nameFr) : c.nameFr;
+    img.loading = 'lazy';
+    img.onerror = () => { img.onerror = null; img.style.opacity = '0.25'; };
+    thumb.append(img);
+
+    thumb.append(admEl('span', 'adm-fm-order', `#${idx + 1}`));
+    const flags = admEl('div', 'adm-fm-flags');
+    flags.append(admEl('span', `adm-fm-badge ${c.isPublished ? 'pub' : 'hid'}`, c.isPublished ? tr('adm_fm_badge_pub') : tr('adm_fm_badge_hid')));
+    flags.append(admEl('span', `adm-fm-badge ${c.showOnHome !== false ? 'home-on' : 'home-off'}`, c.showOnHome !== false ? tr('adm_fm_badge_home') : tr('adm_fm_badge_off_home')));
+    thumb.append(flags);
+
+    // Body
+    const body = admEl('div', 'adm-fm-body');
+    body.append(
+      admEl('span', 'adm-cc-cat', admCatLabel(c.cat)),
+      admEl('div', 'adm-cc-title', lang === 'ar' ? (c.nameAr || c.nameFr) : c.nameFr)
+    );
+    const otherName = lang === 'ar' ? c.nameFr : c.nameAr;
+    if (otherName && otherName !== (lang === 'ar' ? c.nameAr : c.nameFr)) {
+      body.append(admEl('div', 'adm-fm-sub', otherName));
+    }
+
+    const meta = admEl('div', 'adm-fm-meta');
+    const pTxt = fmtFormationPrice(c.price) || tr('adm_fm_price_free');
+    const pEl = admEl('span'); pEl.append(admEl('strong', '', pTxt));
+    meta.append(pEl);
+    if (c.duration) meta.append(admEl('span', '', c.duration));
+    if (c.modes) meta.append(admEl('span', '', c.modes));
+    body.append(meta);
+
+    const stats = admEl('div', 'adm-cc-stats');
+    const st1 = admEl('div'); st1.append(admEl('b', '', String(total)), admEl('span', '', tr('adm_cc_total')));
+    const st2 = admEl('div'); st2.append(admEl('b', '', String(nw)), admEl('span', '', tr('adm_cc_new')));
+    const reqBtn = admEl('button', 'adm-fm-icon-btn', tr('adm_fm_btn_reqs'));
+    reqBtn.type = 'button';
+    reqBtn.style.marginInlineStart = 'auto';
+    reqBtn.style.alignSelf = 'center';
+    reqBtn.onclick = () => {
       admFilters = { q: '', status: '', course: c.nameFr, mode: '', wilaya: '', source: '', from: '', to: '' };
       admPage = 1;
       admSyncFilterInputs();
       window.location.hash = '#/admin/demandes';
     };
-
-    const stats = admEl('div', 'adm-cc-stats');
-    const st1 = admEl('div'); st1.append(admEl('b', '', String(total)), admEl('span', '', tr('adm_cc_total')));
-    const st2 = admEl('div'); st2.append(admEl('b', '', String(nw)), admEl('span', '', tr('adm_cc_new')));
-    stats.append(st1, st2);
+    stats.append(st1, st2, reqBtn);
+    body.append(stats);
 
     const spark = admEl('div', 'adm-spark');
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 200 34');
-    const pts = daily.map((d, i) => `${((i / 29) * 200).toFixed(1)},${(30 - (d.count / maxV) * 24).toFixed(1)}`);
+    svg.setAttribute('viewBox', '0 0 200 30');
+    const pts = daily.map((d, i) => `${((i / 29) * 200).toFixed(1)},${(26 - (d.count / maxV) * 20).toFixed(1)}`);
     const path = document.createElementNS(ns, 'path');
     path.setAttribute('d', `M ${pts.join(' L ')}`);
     path.setAttribute('fill', 'none'); path.setAttribute('stroke', total ? '#E94B16' : '#CBD5E1');
     path.setAttribute('stroke-width', '2'); path.setAttribute('stroke-linejoin', 'round');
     svg.append(path);
     spark.append(svg);
+    body.append(spark);
 
-    card.append(
-      admEl('span', 'adm-cc-cat', admCatLabel(c.cat)),
-      admEl('div', 'adm-cc-title', lang === 'ar' ? c.nameAr : c.nameFr),
-      stats,
-      spark,
-      admEl('span', 'adm-src-tag', tr('adm_cc_30d'))
-    );
+    // Actions bar
+    const actions = admEl('div', 'adm-fm-actions');
+    const grpMove = admEl('div', 'adm-fm-act-grp');
+    const btnUp = admEl('button', 'adm-fm-icon-btn', '↑');
+    btnUp.type = 'button'; btnUp.title = tr('adm_fm_up'); btnUp.disabled = !canReorder || idx === 0;
+    btnUp.onclick = () => admMoveFormation(idx, -1);
+    const btnDown = admEl('button', 'adm-fm-icon-btn', '↓');
+    btnDown.type = 'button'; btnDown.title = tr('adm_fm_down'); btnDown.disabled = !canReorder || idx === filtered.length - 1;
+    btnDown.onclick = () => admMoveFormation(idx, 1);
+
+    const btnHome = admEl('button', `adm-fm-icon-btn${c.showOnHome !== false ? ' on' : ''}`, c.showOnHome !== false ? tr('adm_fm_btn_home_off') : tr('adm_fm_btn_home_on'));
+    btnHome.type = 'button';
+    btnHome.onclick = () => admToggleFormationHome(c);
+
+    const btnVis = admEl('button', `adm-fm-icon-btn${!c.isPublished ? ' on' : ''}`, c.isPublished ? tr('adm_fm_btn_hide') : tr('adm_fm_btn_show'));
+    btnVis.type = 'button';
+    btnVis.onclick = () => admToggleFormationVisibility(c);
+    grpMove.append(btnUp, btnDown, btnHome, btnVis);
+
+    const grpEdit = admEl('div', 'adm-fm-act-grp');
+    const btnEdit = admEl('button', 'adm-fm-icon-btn primary', tr('adm_fm_btn_edit'));
+    btnEdit.type = 'button';
+    btnEdit.onclick = () => admOpenFormationModal(c);
+    const btnDel = admEl('button', 'adm-fm-icon-btn danger', tr('adm_fm_btn_del'));
+    btnDel.type = 'button';
+    btnDel.onclick = () => admConfirmDeleteFormation(c);
+    grpEdit.append(btnEdit, btnDel);
+
+    actions.append(grpMove, grpEdit);
+    card.append(thumb, body, actions);
     grid.append(card);
+  });
+}
+
+async function admToggleFormationVisibility(c) {
+  try {
+    await admApi(`/api/admin/formations/${encodeURIComponent(c.dbId || c.id)}/toggle-visibility`, { method: 'POST' });
+    admToast(tr('adm_fm_saved'), 'success');
+    await Promise.all([admLoadFormations(), loadPublicFormations()]);
+  } catch (err) {
+    admToast(err.message || tr('adm_toast_err'), 'error');
   }
+}
+
+async function admToggleFormationHome(c) {
+  try {
+    await admApi(`/api/admin/formations/${encodeURIComponent(c.dbId || c.id)}/toggle-home`, { method: 'POST' });
+    admToast(tr('adm_fm_saved'), 'success');
+    await Promise.all([admLoadFormations(), loadPublicFormations()]);
+  } catch (err) {
+    admToast(err.message || tr('adm_toast_err'), 'error');
+  }
+}
+
+async function admMoveFormation(idx, delta) {
+  const next = idx + delta;
+  if (next < 0 || next >= admFormations.length) return;
+  const list = [...admFormations];
+  const [moved] = list.splice(idx, 1);
+  list.splice(next, 0, moved);
+  try {
+    await admApi('/api/admin/formations/reorder', {
+      method: 'POST',
+      body: JSON.stringify({ orderedIds: list.map(x => x.dbId || x.id) })
+    });
+    admToast(tr('adm_fm_reordered'), 'success');
+    await Promise.all([admLoadFormations(), loadPublicFormations()]);
+  } catch (err) {
+    admToast(err.message || tr('adm_toast_err'), 'error');
+  }
+}
+
+function admConfirmDeleteFormation(c) {
+  const label = lang === 'ar' ? (c.nameAr || c.nameFr) : c.nameFr;
+  admOpenModal({
+    title: tr('adm_fm_del_title'),
+    text: `${label} — ${tr('adm_fm_del_desc')}`,
+    buttons: [
+      { label: tr('adm_fm_cancel') },
+      {
+        label: tr('adm_fm_btn_del'),
+        cls: 'adm-btn-danger',
+        close: false,
+        onClick: async btn => {
+          btn.disabled = true;
+          try {
+            await admApi(`/api/admin/formations/${encodeURIComponent(c.dbId || c.id)}`, { method: 'DELETE' });
+            admCloseModal();
+            admToast(tr('adm_fm_deleted'), 'success');
+            await Promise.all([admLoadFormations(), loadPublicFormations()]);
+          } catch (err) {
+            admToast(err.message || tr('adm_toast_err'), 'error');
+            btn.disabled = false;
+          }
+        }
+      }
+    ]
+  });
+}
+
+function admOpenFormationModal(existing) {
+  const isEdit = Boolean(existing);
+  const wrap = document.createElement('div');
+  const errBox = admEl('div', 'adm-fm-form-err');
+  const showErr = msg => { errBox.textContent = msg; errBox.classList.add('show'); };
+  const clearErr = () => { errBox.textContent = ''; errBox.classList.remove('show'); };
+
+  const mkInp = (type, val, ph) => {
+    const el = document.createElement(type === 'textarea' ? 'textarea' : 'input');
+    if (type !== 'textarea') el.type = type;
+    el.className = 'adm-inp adm-inp-sm';
+    el.value = val == null ? '' : String(val);
+    if (ph) el.placeholder = ph;
+    return el;
+  };
+  const mkField = (lbl, el) => {
+    const f = admEl('div', 'adm-field');
+    f.append(admEl('label', '', lbl), el);
+    return f;
+  };
+
+  const iNameFr = mkInp('text', existing?.nameFr || '');
+  const iNameAr = mkInp('text', existing?.nameAr || '');
+  const iSlug = mkInp('text', existing?.id || '', 'ex: developpement-web');
+  const iCat = document.createElement('select');
+  iCat.className = 'adm-inp adm-inp-sm';
+  admFormCategories.forEach(c => {
+    const o = admEl('option', '', lang === 'ar' ? (c.nameAr || c.nameFr) : c.nameFr);
+    o.value = c.slug;
+    iCat.append(o);
+  });
+  if (existing?.cat && !admFormCategories.some(c => c.slug === existing.cat)) {
+    const extraOpt = admEl('option', '', existing.cat);
+    extraOpt.value = existing.cat;
+    iCat.append(extraOpt);
+  }
+  if (existing?.cat) iCat.value = existing.cat;
+  else if (admFormCategories[0]) iCat.value = admFormCategories[0].slug;
+
+  const iTools = mkInp('text', existing?.tools || '', 'HTML · CSS · JavaScript');
+  const iPrice = mkInp('number', existing?.price ?? 0, '39000');
+  iPrice.min = '0';
+  const iDur = mkInp('text', existing?.duration || '', '3 mois · 60h');
+  const iModes = mkInp('text', existing?.modes || 'Présentiel / En ligne');
+  const iOrder = mkInp('number', existing?.sortOrder ?? (admFormations.length + 1));
+  iOrder.min = '1';
+
+  const iImg = mkInp('text', existing?.img || '', '/uploads/covers/... ou https://...');
+  const imgBox = admEl('div', 'adm-fm-img-box');
+  const prev = document.createElement('img');
+  prev.className = 'adm-fm-img-prev';
+  prev.src = iImg.value.trim() || '/assets/aistudio/imgi_33_WhatsApp-Image-2026-01-08-at-07.12.43-rhce69blkfummvkafv02fhmhzl1vgd9rnuy7b6nlc4_2ae09a0a.jpeg';
+  prev.alt = '';
+  iImg.addEventListener('input', () => { if (iImg.value.trim()) prev.src = iImg.value.trim(); });
+
+  const fileInp = document.createElement('input');
+  fileInp.type = 'file';
+  fileInp.accept = 'image/png,image/jpeg,image/webp,image/gif';
+  fileInp.style.display = 'none';
+  const uploadBtn = admEl('button', 'adm-btn adm-btn-sm', tr('adm_fm_upload_btn'));
+  uploadBtn.type = 'button';
+  uploadBtn.onclick = () => fileInp.click();
+  fileInp.onchange = () => {
+    const file = fileInp.files?.[0];
+    if (!file) return;
+    if (file.size > 7 * 1024 * 1024) {
+      showErr(lang === 'ar' ? 'الحد الأقصى لحجم الصورة هو 7 ميجابايت.' : 'Taille maximale de l\'image : 7 Mo.');
+      return;
+    }
+    clearErr();
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = tr('adm_fm_uploading');
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const up = await admApi('/api/admin/formations/upload-image', {
+          method: 'POST',
+          body: JSON.stringify({ dataUrl: String(reader.result || '') })
+        });
+        if (up && up.url) {
+          iImg.value = up.url;
+          prev.src = up.url;
+          admToast(lang === 'ar' ? 'تم رفع الصورة بنجاح' : 'Image téléversée avec succès', 'success');
+        }
+      } catch (err) {
+        showErr(err.message || tr('adm_toast_err'));
+      } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = tr('adm_fm_upload_btn');
+        fileInp.value = '';
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+  const imgCtrl = admEl('div', 'adm-fm-img-ctrl');
+  const upRow = admEl('div'); upRow.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+  upRow.append(uploadBtn, fileInp);
+  imgCtrl.append(admEl('label', '', tr('adm_fm_lbl_img_url')), iImg, upRow);
+  imgBox.append(prev, imgCtrl);
+
+  const iDescFr = mkInp('textarea', existing?.descFr || '');
+  const iDescAr = mkInp('textarea', existing?.descAr || '');
+  const iPtsFr = mkInp('textarea', Array.isArray(existing?.ptsFr) ? existing.ptsFr.join('\n') : '');
+  const iPtsAr = mkInp('textarea', Array.isArray(existing?.ptsAr) ? existing.ptsAr.join('\n') : '');
+
+  const checks = admEl('div', 'adm-fm-checks');
+  const iPub = document.createElement('input'); iPub.type = 'checkbox'; iPub.checked = existing ? Boolean(existing.isPublished) : true;
+  const iHome = document.createElement('input'); iHome.type = 'checkbox'; iHome.checked = existing ? existing.showOnHome !== false : true;
+  const lblPub = admEl('label'); lblPub.append(iPub, document.createTextNode(tr('adm_fm_chk_pub')));
+  const lblHome = admEl('label'); lblHome.append(iHome, document.createTextNode(tr('adm_fm_chk_home')));
+  checks.append(lblPub, lblHome);
+
+  const g1 = admEl('div', 'adm-form-grid-2');
+  g1.append(mkField(tr('adm_fm_lbl_name_fr'), iNameFr), mkField(tr('adm_fm_lbl_name_ar'), iNameAr));
+  const g2 = admEl('div', 'adm-form-grid-2');
+  g2.append(mkField(tr('adm_fm_lbl_cat'), iCat), mkField(tr('adm_fm_lbl_slug'), iSlug));
+  const g3 = admEl('div', 'adm-form-grid-2');
+  g3.append(mkField(tr('adm_fm_lbl_price'), iPrice), mkField(tr('adm_fm_lbl_duration'), iDur));
+  const g4 = admEl('div', 'adm-form-grid-2');
+  g4.append(mkField(tr('adm_fm_lbl_modes'), iModes), mkField(tr('adm_fm_lbl_order'), iOrder));
+  const g5 = admEl('div', 'adm-form-grid-2');
+  g5.append(mkField(tr('adm_fm_lbl_desc_fr'), iDescFr), mkField(tr('adm_fm_lbl_desc_ar'), iDescAr));
+  const g6 = admEl('div', 'adm-form-grid-2');
+  g6.append(mkField(tr('adm_fm_lbl_pts_fr'), iPtsFr), mkField(tr('adm_fm_lbl_pts_ar'), iPtsAr));
+
+  wrap.append(errBox, checks, g1, g2, g3, g4, mkField(tr('adm_fm_lbl_tools'), iTools), mkField(tr('adm_fm_lbl_img'), imgBox), g5, g6);
+
+  admOpenModal({
+    title: isEdit ? tr('adm_fm_modal_edit') : tr('adm_fm_modal_new'),
+    text: '',
+    extra: wrap,
+    wide: true,
+    buttons: [
+      { label: tr('adm_fm_cancel') },
+      {
+        label: isEdit ? tr('adm_fm_save') : tr('adm_fm_create'),
+        cls: 'adm-btn-primary',
+        close: false,
+        onClick: async btn => {
+          clearErr();
+          const nameFr = iNameFr.value.trim();
+          if (!nameFr) { showErr(tr('adm_fm_err_name')); iNameFr.focus(); return; }
+          if (!iCat.value) { showErr(tr('adm_fm_err_cat')); iCat.focus(); return; }
+          const payload = {
+            nameFr,
+            nameAr: iNameAr.value.trim(),
+            slug: iSlug.value.trim(),
+            cat: iCat.value,
+            tools: iTools.value.trim(),
+            img: iImg.value.trim(),
+            priceDzd: Math.max(0, Math.round(Number(iPrice.value || 0) || 0)),
+            duration: iDur.value.trim(),
+            modes: iModes.value.trim() || 'Présentiel / En ligne',
+            sortOrder: Math.max(1, Math.round(Number(iOrder.value || 1) || 1)),
+            descFr: iDescFr.value.trim(),
+            descAr: iDescAr.value.trim(),
+            ptsFr: iPtsFr.value.split('\n').map(s => s.trim()).filter(Boolean),
+            ptsAr: iPtsAr.value.split('\n').map(s => s.trim()).filter(Boolean),
+            isPublished: iPub.checked,
+            showOnHome: iHome.checked
+          };
+          btn.disabled = true;
+          try {
+            if (isEdit) {
+              await admApi(`/api/admin/formations/${encodeURIComponent(existing.dbId || existing.id)}`, {
+                method: 'PATCH',
+                body: JSON.stringify(payload)
+              });
+            } else {
+              await admApi('/api/admin/formations', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+              });
+            }
+            admCloseModal();
+            admToast(isEdit ? tr('adm_fm_saved') : tr('adm_fm_created'), 'success');
+            await Promise.all([admLoadFormations(), loadPublicFormations()]);
+          } catch (err) {
+            showErr(err.message || tr('adm_toast_err'));
+            btn.disabled = false;
+          }
+        }
+      }
+    ]
+  });
+}
+
+function admOpenCategoriesModal() {
+  const wrap = document.createElement('div');
+  const errBox = admEl('div', 'adm-fm-form-err');
+  const showErr = msg => { errBox.textContent = msg; errBox.classList.add('show'); };
+  const clearErr = () => { errBox.textContent = ''; errBox.classList.remove('show'); };
+
+  const addBox = admEl('div', 'adm-cat-add');
+  const nFr = document.createElement('input'); nFr.type = 'text'; nFr.className = 'adm-inp adm-inp-sm'; nFr.placeholder = tr('adm_fm_cat_fr');
+  const nAr = document.createElement('input'); nAr.type = 'text'; nAr.className = 'adm-inp adm-inp-sm'; nAr.placeholder = tr('adm_fm_cat_ar');
+  const f1 = admEl('div', 'adm-field'); f1.style.marginBottom = '0'; f1.append(admEl('label', '', tr('adm_fm_cat_fr')), nFr);
+  const f2 = admEl('div', 'adm-field'); f2.style.marginBottom = '0'; f2.append(admEl('label', '', tr('adm_fm_cat_ar')), nAr);
+  const addBtn = admEl('button', 'adm-btn adm-btn-sm adm-btn-primary', tr('adm_fm_cat_add'));
+  addBtn.type = 'button';
+  addBox.append(f1, f2, addBtn);
+
+  const listWrap = admEl('div', 'adm-cat-list');
+
+  const refreshCats = async () => {
+    await Promise.all([admLoadFormations(), loadPublicFormations()]);
+    renderCatRows();
+  };
+
+  addBtn.onclick = async () => {
+    clearErr();
+    if (!nFr.value.trim()) { showErr(tr('adm_fm_err_name')); nFr.focus(); return; }
+    addBtn.disabled = true;
+    try {
+      await admApi('/api/admin/formation-categories', {
+        method: 'POST',
+        body: JSON.stringify({ nameFr: nFr.value.trim(), nameAr: nAr.value.trim() })
+      });
+      nFr.value = ''; nAr.value = '';
+      admToast(tr('adm_fm_cat_created'), 'success');
+      await refreshCats();
+    } catch (err) {
+      showErr(err.message || tr('adm_toast_err'));
+    } finally {
+      addBtn.disabled = false;
+    }
+  };
+
+  function renderCatRows() {
+    listWrap.textContent = '';
+    admFormCategories.forEach((cat, idx) => {
+      const row = admEl('div', 'adm-cat-row');
+      const eFr = document.createElement('input'); eFr.type = 'text'; eFr.className = 'adm-inp adm-inp-sm'; eFr.value = cat.nameFr;
+      const eAr = document.createElement('input'); eAr.type = 'text'; eAr.className = 'adm-inp adm-inp-sm'; eAr.value = cat.nameAr;
+      const acts = admEl('div', 'adm-fm-act-grp');
+
+      const bUp = admEl('button', 'adm-fm-icon-btn', '↑'); bUp.type = 'button'; bUp.disabled = idx === 0;
+      bUp.onclick = async () => {
+        const ord = [...admFormCategories];
+        const [mv] = ord.splice(idx, 1); ord.splice(idx - 1, 0, mv);
+        try {
+          await admApi('/api/admin/formation-categories/reorder', { method: 'POST', body: JSON.stringify({ orderedIds: ord.map(x => x.id) }) });
+          await refreshCats();
+        } catch (err) { showErr(err.message || tr('adm_toast_err')); }
+      };
+      const bDown = admEl('button', 'adm-fm-icon-btn', '↓'); bDown.type = 'button'; bDown.disabled = idx === admFormCategories.length - 1;
+      bDown.onclick = async () => {
+        const ord = [...admFormCategories];
+        const [mv] = ord.splice(idx, 1); ord.splice(idx + 1, 0, mv);
+        try {
+          await admApi('/api/admin/formation-categories/reorder', { method: 'POST', body: JSON.stringify({ orderedIds: ord.map(x => x.id) }) });
+          await refreshCats();
+        } catch (err) { showErr(err.message || tr('adm_toast_err')); }
+      };
+
+      const bSave = admEl('button', 'adm-fm-icon-btn primary', tr('adm_fm_save'));
+      bSave.type = 'button';
+      bSave.onclick = async () => {
+        clearErr();
+        if (!eFr.value.trim()) { showErr(tr('adm_fm_err_name')); return; }
+        bSave.disabled = true;
+        try {
+          await admApi(`/api/admin/formation-categories/${encodeURIComponent(cat.id)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ nameFr: eFr.value.trim(), nameAr: eAr.value.trim() })
+          });
+          admToast(tr('adm_fm_cat_saved'), 'success');
+          await refreshCats();
+        } catch (err) {
+          showErr(err.message || tr('adm_toast_err'));
+        } finally {
+          bSave.disabled = false;
+        }
+      };
+
+      const bDel = admEl('button', 'adm-fm-icon-btn danger', tr('adm_fm_btn_del'));
+      bDel.type = 'button';
+      bDel.onclick = async () => {
+        clearErr();
+        const others = admFormCategories.filter(x => x.id !== cat.id);
+        let reassignSel = null;
+        if (cat.formationCount > 0) {
+          if (!others.length) {
+            showErr(lang === 'ar' ? 'لا يمكن حذف الفئة الوحيدة المرتبطة بتكوينات.' : 'Impossible de supprimer la seule catégorie contenant des formations.');
+            return;
+          }
+          const extraWrap = admEl('div', 'adm-field');
+          extraWrap.append(admEl('label', '', tr('adm_fm_cat_reassign')));
+          reassignSel = document.createElement('select');
+          reassignSel.className = 'adm-inp adm-inp-sm';
+          others.forEach(o => {
+            const op = admEl('option', '', lang === 'ar' ? (o.nameAr || o.nameFr) : o.nameFr);
+            op.value = o.slug;
+            reassignSel.append(op);
+          });
+          extraWrap.append(reassignSel);
+          admOpenModal({
+            title: tr('adm_fm_cat_del_title'),
+            text: `${cat.nameFr} (${cat.formationCount})`,
+            extra: extraWrap,
+            buttons: [
+              { label: tr('adm_fm_cancel'), onClick: () => admOpenCategoriesModal() },
+              {
+                label: tr('adm_fm_btn_del'),
+                cls: 'adm-btn-danger',
+                close: false,
+                onClick: async btn => {
+                  btn.disabled = true;
+                  try {
+                    await admApi(`/api/admin/formation-categories/${encodeURIComponent(cat.id)}?reassignTo=${encodeURIComponent(reassignSel.value)}`, {
+                      method: 'DELETE'
+                    });
+                    admToast(tr('adm_fm_cat_deleted'), 'success');
+                    await Promise.all([admLoadFormations(), loadPublicFormations()]);
+                    admOpenCategoriesModal();
+                  } catch (err) {
+                    admToast(err.message || tr('adm_toast_err'), 'error');
+                    btn.disabled = false;
+                  }
+                }
+              }
+            ]
+          });
+          return;
+        }
+        try {
+          await admApi(`/api/admin/formation-categories/${encodeURIComponent(cat.id)}`, { method: 'DELETE' });
+          admToast(tr('adm_fm_cat_deleted'), 'success');
+          await refreshCats();
+        } catch (err) {
+          showErr(err.message || tr('adm_toast_err'));
+        }
+      };
+
+      acts.append(bUp, bDown, bSave, bDel);
+      const meta = admEl('div', 'adm-cat-meta');
+      meta.append(
+        admEl('span', '', `slug: ${cat.slug}`),
+        admEl('span', '', `${cat.formationCount || 0} ${lang === 'ar' ? 'تكوين' : 'formation(s)'}`)
+      );
+      row.append(eFr, eAr, acts, meta);
+      listWrap.append(row);
+    });
+  }
+
+  renderCatRows();
+  wrap.append(errBox, addBox, listWrap);
+
+  admOpenModal({
+    title: tr('adm_fm_cats_title'),
+    text: tr('adm_fm_cats_desc'),
+    extra: wrap,
+    wide: true,
+    buttons: [{ label: tr('cm_close') }]
+  });
 }
 
 /* ============================================================================
@@ -10724,6 +11567,7 @@ renderGalleryFilters();
 renderGallery();
 renderPartners();
 hydrateInputsFromState();
+loadPublicFormations();
 stuCheckSession().finally(() => {
   admHandleHashRoute();
 });

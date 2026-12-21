@@ -859,6 +859,7 @@ async function initDatabase(): Promise<void> {
         duration_label TEXT NOT NULL DEFAULT '',
         modes TEXT NOT NULL DEFAULT 'Présentiel / En ligne',
         is_published BOOLEAN NOT NULL DEFAULT TRUE,
+        show_on_home BOOLEAN NOT NULL DEFAULT TRUE,
         sort_order INTEGER NOT NULL DEFAULT 0,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -866,6 +867,11 @@ async function initDatabase(): Promise<void> {
 
       CREATE INDEX IF NOT EXISTS idx_formations_published ON formations (is_published, sort_order ASC);
       CREATE INDEX IF NOT EXISTS idx_formations_category ON formations (category_slug);
+    `);
+
+    /* Safe additive column migration for formations */
+    await pool.query(`
+      ALTER TABLE formations ADD COLUMN IF NOT EXISTS show_on_home BOOLEAN NOT NULL DEFAULT TRUE;
     `);
 
     /* Safe additive column migrations for existing LMS tables */
@@ -1596,7 +1602,10 @@ const DEMO_SEED_SPEC = [
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
-app.use(express.json({ limit: '2mb' }));
+app.use((req, res, next) => {
+  if (req.path === '/api/admin/formations/upload-image') return next();
+  express.json({ limit: '2mb' })(req, res, next);
+});
 app.use('/uploads', express.static(PUBLIC_UPLOADS_DIR));
 
 const requireDb = (_req: Request, res: Response, next: NextFunction) => {
@@ -1735,8 +1744,10 @@ app.get('/api/health', async (_req, res) => {
   if (pool && !dbReady) await initDatabase();
   res.json({
     ok: true,
+    runtime: 'node-express',
     dbConfigured: Boolean(pool),
     dbConnected: dbReady,
+    dbError: dbReady ? '' : (pool ? 'CONNECTION_FAILED' : 'MISSING_DATABASE_URL'),
     emailConfigured: Boolean(RESEND_API_KEY)
   });
 });
@@ -2423,8 +2434,10 @@ app.get('/api/admin/auth/status', async (req, res) => {
   }
 
   res.json({
+    runtime: 'node-express',
     dbConfigured: Boolean(pool),
     dbConnected: dbReady,
+    dbError: dbReady ? '' : (pool ? 'CONNECTION_FAILED' : 'MISSING_DATABASE_URL'),
     envPasswordActive,
     setupRequired: Boolean(pool && dbReady && !envPasswordActive && !hasStoredAdmin),
     authenticated,
@@ -6180,7 +6193,7 @@ app.get('/api/formations', requireDb, async (_req, res) => {
       pool!.query(`
         SELECT f.id, f.slug, f.category_slug, f.name_fr, f.name_ar,
                f.tools, f.img, f.desc_fr, f.desc_ar, f.pts_fr, f.pts_ar,
-               f.price_dzd, f.duration_label, f.modes, f.is_published, f.sort_order,
+               f.price_dzd, f.duration_label, f.modes, f.is_published, f.show_on_home, f.sort_order,
                fc.name_fr AS category_name_fr, fc.name_ar AS category_name_ar
         FROM formations f
         LEFT JOIN formation_categories fc ON fc.slug = f.category_slug
@@ -6194,6 +6207,7 @@ app.get('/api/formations', requireDb, async (_req, res) => {
       `)
     ]);
 
+    res.setHeader('Cache-Control', 'no-store');
     res.json({
       success: true,
       formations: formationsRes.rows.map(r => ({
@@ -6214,7 +6228,8 @@ app.get('/api/formations', requireDb, async (_req, res) => {
         duration: r.duration_label || '',
         modes: r.modes || 'Présentiel / En ligne',
         sortOrder: Number(r.sort_order || 0),
-        isPublished: Boolean(r.is_published)
+        isPublished: Boolean(r.is_published),
+        showOnHome: r.show_on_home !== false
       })),
       categories: catsRes.rows.map(c => ({
         id: c.id,
@@ -6272,6 +6287,7 @@ app.get('/api/admin/formations', requireDb, requireAdmin, async (_req, res) => {
         modes: r.modes || 'Présentiel / En ligne',
         sortOrder: Number(r.sort_order || 0),
         isPublished: Boolean(r.is_published),
+        showOnHome: r.show_on_home !== false,
         createdAt: r.created_at,
         updatedAt: r.updated_at,
         totalRequests: Number(r.total_requests || 0),
@@ -6307,9 +6323,14 @@ app.post('/api/admin/formations', requireDb, requireAdmin, async (req: AdminAuth
     const durationLabel = str(req.body?.duration || req.body?.durationLabel, 100);
     const modes = str(req.body?.modes, 120) || 'Présentiel / En ligne';
     const isPublished = req.body?.isPublished !== false;
+    const showOnHome = req.body?.showOnHome !== false;
 
     if (!nameFr) {
       res.status(400).json({ error: 'Le nom en français est requis' });
+      return;
+    }
+    if (!isSafeMediaUrl(img)) {
+      res.status(400).json({ error: 'URL d\'image invalide (utilisez https:// ou un chemin local /uploads/...)' });
       return;
     }
     if (!slug) {
@@ -6334,13 +6355,13 @@ app.post('/api/admin/formations', requireDb, requireAdmin, async (req: AdminAuth
       `INSERT INTO formations (
         id, slug, category_slug, name_fr, name_ar, tools, img,
         desc_fr, desc_ar, pts_fr, pts_ar, price_dzd, duration_label, modes,
-        is_published, sort_order
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11::jsonb, $12, $13, $14, $15, $16)
+        is_published, show_on_home, sort_order
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11::jsonb, $12, $13, $14, $15, $16, $17)
       RETURNING *`,
       [
         id, slug, categorySlug, nameFr, nameAr, tools, img,
         descFr, descAr, JSON.stringify(ptsFr), JSON.stringify(ptsAr),
-        priceDzd, durationLabel, modes, isPublished, sortOrder
+        priceDzd, durationLabel, modes, isPublished, showOnHome, sortOrder
       ]
     );
 
@@ -6363,7 +6384,8 @@ app.post('/api/admin/formations', requireDb, requireAdmin, async (req: AdminAuth
         duration: result.rows[0].duration_label,
         modes: result.rows[0].modes,
         sortOrder: Number(result.rows[0].sort_order),
-        isPublished: Boolean(result.rows[0].is_published)
+        isPublished: Boolean(result.rows[0].is_published),
+        showOnHome: result.rows[0].show_on_home !== false
       }
     });
   } catch (err: any) {
@@ -6392,7 +6414,8 @@ app.patch('/api/admin/formations/:id', requireDb, requireAdmin, async (req: Admi
 
     const nameFr = req.body?.nameFr !== undefined ? str(req.body.nameFr, 240) : current.name_fr;
     const nameAr = req.body?.nameAr !== undefined ? str(req.body.nameAr, 240) : current.name_ar;
-    const slug = req.body?.slug !== undefined ? sanitizeSlug(req.body.slug) : current.slug;
+    const rawSlug = req.body?.slug !== undefined ? sanitizeSlug(req.body.slug) : current.slug;
+    const slug = rawSlug || current.slug;
     const categorySlug = req.body?.cat !== undefined ? str(req.body.cat, 80) : (req.body?.categorySlug !== undefined ? str(req.body.categorySlug, 80) : current.category_slug);
     const tools = req.body?.tools !== undefined ? str(req.body.tools, 300) : current.tools;
     const img = req.body?.img !== undefined ? str(req.body.img, 1000) : current.img;
@@ -6402,7 +6425,17 @@ app.patch('/api/admin/formations/:id', requireDb, requireAdmin, async (req: Admi
     const durationLabel = req.body?.duration !== undefined ? str(req.body.duration, 100) : (req.body?.durationLabel !== undefined ? str(req.body.durationLabel, 100) : current.duration_label);
     const modes = req.body?.modes !== undefined ? str(req.body.modes, 120) : current.modes;
     const isPublished = req.body?.isPublished !== undefined ? Boolean(req.body.isPublished) : current.is_published;
+    const showOnHome = req.body?.showOnHome !== undefined ? Boolean(req.body.showOnHome) : (current.show_on_home !== false);
     const sortOrder = req.body?.sortOrder !== undefined ? Math.round(Number(req.body.sortOrder) || 0) : current.sort_order;
+
+    if (!nameFr) {
+      res.status(400).json({ error: 'Le nom en français est requis' });
+      return;
+    }
+    if (!isSafeMediaUrl(img)) {
+      res.status(400).json({ error: 'URL d\'image invalide (utilisez https:// ou un chemin local /uploads/...)' });
+      return;
+    }
 
     const ptsFr = Array.isArray(req.body?.ptsFr)
       ? req.body.ptsFr.map((p: any) => str(p, 300)).filter(Boolean)
@@ -6417,15 +6450,15 @@ app.patch('/api/admin/formations/:id', requireDb, requireAdmin, async (req: Admi
         tools = $5, img = $6, desc_fr = $7, desc_ar = $8,
         pts_fr = $9::jsonb, pts_ar = $10::jsonb, price_dzd = $11,
         duration_label = $12, modes = $13, is_published = $14,
-        sort_order = $15, updated_at = NOW()
-       WHERE id = $16
+        show_on_home = $15, sort_order = $16, updated_at = NOW()
+       WHERE id = $17
        RETURNING *`,
       [
         slug, categorySlug, nameFr, nameAr,
         tools, img, descFr, descAr,
         JSON.stringify(ptsFr), JSON.stringify(ptsAr), priceDzd,
         durationLabel, modes, isPublished,
-        sortOrder, current.id
+        showOnHome, sortOrder, current.id
       ]
     );
 
@@ -6448,7 +6481,8 @@ app.patch('/api/admin/formations/:id', requireDb, requireAdmin, async (req: Admi
         duration: updated.rows[0].duration_label,
         modes: updated.rows[0].modes,
         sortOrder: Number(updated.rows[0].sort_order),
-        isPublished: Boolean(updated.rows[0].is_published)
+        isPublished: Boolean(updated.rows[0].is_published),
+        showOnHome: updated.rows[0].show_on_home !== false
       }
     });
   } catch (err: any) {
@@ -6515,6 +6549,42 @@ app.post('/api/admin/formations/:id/toggle-visibility', requireDb, requireAdmin,
   } catch (err) {
     console.error('[API] toggle visibility error:', err);
     res.status(500).json({ error: 'Échec du changement de visibilité' });
+  }
+});
+
+/* Admin Toggle Formation Homepage Visibility */
+app.post('/api/admin/formations/:id/toggle-home', requireDb, requireAdmin, async (req: AdminAuthedRequest, res) => {
+  const targetId = str(req.params.id, 100);
+  try {
+    const result = await pool!.query(
+      `UPDATE formations
+       SET show_on_home = NOT show_on_home, updated_at = NOW()
+       WHERE id::text = $1 OR slug = $1
+       RETURNING id, slug, name_fr, show_on_home`,
+      [targetId]
+    );
+    if (!result.rows.length) {
+      res.status(404).json({ error: 'Formation introuvable' });
+      return;
+    }
+    const row = result.rows[0];
+    await logAdminActivity(
+      req.adminUser || 'admin',
+      'toggle_home_formation',
+      'formation',
+      row.id,
+      `${row.show_on_home ? 'Displayed on home' : 'Hidden from home'} formation: ${row.name_fr}`
+    );
+
+    res.json({
+      success: true,
+      id: row.slug,
+      dbId: row.id,
+      showOnHome: Boolean(row.show_on_home)
+    });
+  } catch (err) {
+    console.error('[API] toggle home error:', err);
+    res.status(500).json({ error: 'Échec du changement d\'affichage accueil' });
   }
 });
 
@@ -6627,6 +6697,12 @@ app.patch('/api/admin/formation-categories/:id', requireDb, requireAdmin, async 
     }
     const current = curRes.rows[0];
 
+    const nameFrClean = nameFr !== null ? nameFr.trim() : null;
+    if (nameFr !== null && !nameFrClean) {
+      res.status(400).json({ error: 'Le nom en français est requis' });
+      return;
+    }
+
     const r = await pool!.query(
       `UPDATE formation_categories SET
         name_fr = COALESCE($1, name_fr),
@@ -6635,7 +6711,7 @@ app.patch('/api/admin/formation-categories/:id', requireDb, requireAdmin, async 
         updated_at = NOW()
        WHERE id = $4
        RETURNING *`,
-      [nameFr, nameAr, sortOrder, current.id]
+      [nameFrClean, nameAr, sortOrder, current.id]
     );
 
     await logAdminActivity(req.adminUser || 'admin', 'update_formation_category', 'category', current.id, `Updated category: ${r.rows[0].name_fr}`);
@@ -6655,8 +6731,30 @@ app.patch('/api/admin/formation-categories/:id', requireDb, requireAdmin, async 
   }
 });
 
+app.post('/api/admin/formation-categories/reorder', requireDb, requireAdmin, async (req: AdminAuthedRequest, res) => {
+  const orderedIds: string[] = Array.isArray(req.body?.orderedIds) ? req.body.orderedIds : [];
+  if (!orderedIds.length) {
+    res.status(400).json({ error: 'Liste d\'identifiants requise' });
+    return;
+  }
+  try {
+    for (let i = 0; i < orderedIds.length; i++) {
+      const itm = str(orderedIds[i], 100);
+      await pool!.query(
+        `UPDATE formation_categories SET sort_order = $1, updated_at = NOW() WHERE id::text = $2 OR slug = $2`,
+        [i + 1, itm]
+      );
+    }
+    await logAdminActivity(req.adminUser || 'admin', 'reorder_formation_categories', 'category', '', `Reordered ${orderedIds.length} categories`);
+    res.json({ success: true });
+  } catch {
+    res.status(500).json({ error: 'Échec de la réorganisation des catégories' });
+  }
+});
+
 app.delete('/api/admin/formation-categories/:id', requireDb, requireAdmin, async (req: AdminAuthedRequest, res) => {
   const targetId = str(req.params.id, 100);
+  const reassignTo = str(req.body?.reassignTo || req.query?.reassignTo, 80);
   try {
     const curRes = await pool!.query(`SELECT * FROM formation_categories WHERE id::text = $1 OR slug = $1`, [targetId]);
     if (!curRes.rows.length) {
@@ -6665,14 +6763,26 @@ app.delete('/api/admin/formation-categories/:id', requireDb, requireAdmin, async
     }
     const current = curRes.rows[0];
 
-    // Check if formations exist in this category
     const countRes = await pool!.query(`SELECT COUNT(*)::int AS count FROM formations WHERE category_slug = $1`, [current.slug]);
     const count = Number(countRes.rows[0]?.count || 0);
     if (count > 0) {
-      res.status(400).json({
-        error: `Impossible de supprimer cette catégorie car elle contient ${count} formation(s) associée(s). Veuillez d'abord réassigner ou supprimer ces formations.`
-      });
-      return;
+      if (reassignTo && reassignTo !== current.slug) {
+        const destRes = await pool!.query(`SELECT slug FROM formation_categories WHERE slug = $1`, [reassignTo]);
+        if (!destRes.rows.length) {
+          res.status(400).json({ error: 'La catégorie de destination est introuvable.' });
+          return;
+        }
+        await pool!.query(
+          `UPDATE formations SET category_slug = $1, updated_at = NOW() WHERE category_slug = $2`,
+          [reassignTo, current.slug]
+        );
+      } else {
+        res.status(400).json({
+          error: `Impossible de supprimer cette catégorie car elle contient ${count} formation(s) associée(s). Veuillez réassigner ou supprimer ces formations d'abord.`,
+          formationCount: count
+        });
+        return;
+      }
     }
 
     await pool!.query(`DELETE FROM formation_categories WHERE id = $1`, [current.id]);
@@ -6684,35 +6794,46 @@ app.delete('/api/admin/formation-categories/:id', requireDb, requireAdmin, async
   }
 });
 
-/* Admin Formation Image Direct Upload */
-app.post('/api/admin/formations/upload-image', requireDb, requireAdmin, async (_req: AdminAuthedRequest, res) => {
-  try {
-    const dataUrl = _req.body?.dataUrl || _req.body?.image;
-    if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
-      res.status(400).json({ error: 'Format d\'image base64 requis (data:image/...;base64,...)' });
-      return;
+/* Admin Formation Image Direct Upload (route-scoped larger JSON limit, safe raster formats only) */
+app.post(
+  '/api/admin/formations/upload-image',
+  requireDb,
+  requireAdmin,
+  express.json({ limit: '12mb' }),
+  async (req: AdminAuthedRequest, res) => {
+    try {
+      const dataUrl = req.body?.dataUrl || req.body?.image;
+      if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+        res.status(400).json({ error: 'Format d\'image base64 requis (PNG, JPG, WEBP ou GIF)' });
+        return;
+      }
+      const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,(.+)$/i);
+      if (!match) {
+        res.status(400).json({ error: 'Format d\'image non autorisé (utilisez PNG, JPG, WEBP ou GIF)' });
+        return;
+      }
+      const rawExt = match[1].toLowerCase();
+      const ext = rawExt === 'jpeg' ? 'jpg' : rawExt;
+      const buffer = Buffer.from(match[2], 'base64');
+      if (!buffer.length) {
+        res.status(400).json({ error: 'Fichier image vide' });
+        return;
+      }
+      if (buffer.length > 8 * 1024 * 1024) {
+        res.status(400).json({ error: 'Taille d\'image maximale : 8 Mo' });
+        return;
+      }
+      const filename = `formation_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
+      const filePath = path.join(PUBLIC_COVERS_DIR, filename);
+      fs.writeFileSync(filePath, buffer);
+      await logAdminActivity(req.adminUser || 'admin', 'upload_formation_image', 'formation', filename, `Uploaded image: ${filename}`);
+      res.json({ success: true, url: `/uploads/covers/${filename}` });
+    } catch (err) {
+      console.error('Image upload failed:', err);
+      res.status(500).json({ error: 'Échec de l\'enregistrement de l\'image' });
     }
-    const match = dataUrl.match(/^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
-    if (!match) {
-      res.status(400).json({ error: 'Format d\'image invalide' });
-      return;
-    }
-    const rawExt = match[1].toLowerCase().replace('jpeg', 'jpg');
-    const ext = ['png', 'jpg', 'webp', 'gif', 'svg+xml'].includes(rawExt) ? (rawExt === 'svg+xml' ? 'svg' : rawExt) : 'png';
-    const buffer = Buffer.from(match[2], 'base64');
-    if (buffer.length > 8 * 1024 * 1024) {
-      res.status(400).json({ error: 'Taille d\'image maximale : 8 Mo' });
-      return;
-    }
-    const filename = `formation_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
-    const filePath = path.join(PUBLIC_COVERS_DIR, filename);
-    fs.writeFileSync(filePath, buffer);
-    res.json({ success: true, url: `/uploads/covers/${filename}` });
-  } catch (err) {
-    console.error('Image upload failed:', err);
-    res.status(500).json({ error: 'Échec de l\'enregistrement de l\'image' });
   }
-});
+);
 
 /* ----------------------------------------------------------------------------
    Frontend Serving (Vite Middleware in Dev, Static dist/ in Production)
