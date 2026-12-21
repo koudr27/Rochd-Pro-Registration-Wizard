@@ -6,6 +6,14 @@ export interface CFEnv {
   RESEND_FROM_EMAIL?: string;
   APP_URL?: string;
   MEDIA_SIGNING_SECRET?: string;
+  /* Official Neon Object Storage S3-compatible env variables */
+  AWS_ENDPOINT_URL_S3?: string;
+  AWS_REGION?: string;
+  NEON_STORAGE_BUCKET?: string;
+  AWS_ACCESS_KEY_ID?: string;
+  AWS_SECRET_ACCESS_KEY?: string;
+  NEON_STORAGE_PUBLIC_BASE_URL?: string;
+  /* Legacy aliases */
   S3_ENDPOINT?: string;
   S3_REGION?: string;
   S3_BUCKET?: string;

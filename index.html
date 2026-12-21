@@ -2493,12 +2493,364 @@ body.cours-mode #coursesRoot{display:block}
 .adm-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
 .adm-field label{font-size:12px;font-weight:600;color:#334155}
 .adm-field textarea{min-height:84px;resize:vertical;font-family:inherit;line-height:1.5;padding:9px 11px}
+/* Neon Object Storage Media Library (Admin Only) */
+.adm-ml-ov{
+  position:fixed;inset:0;z-index:2600;display:none;align-items:center;justify-content:center;
+  padding:16px;background:rgba(12,15,26,.68);backdrop-filter:blur(4px);
+}
+.adm-ml-ov.open{display:flex}
+.adm-ml-dlg{
+  width:min(1040px,100%);max-height:92vh;background:#fff;border-radius:16px;
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:0 28px 64px -20px rgba(12,15,26,.5);
+}
+.adm-ml-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:16px 20px;border-bottom:1px solid #E2E8F0;background:#F8FAFC;
+}
+.adm-ml-head h3{font-size:17px;font-weight:700;color:#0C0F1A;margin:0}
+.adm-ml-head p{font-size:12.5px;color:#64748B;margin:2px 0 0}
+.adm-ml-body{padding:16px 20px;overflow:auto;display:flex;flex-direction:column;gap:14px;flex:1}
+.adm-ml-banner{
+  padding:11px 14px;border-radius:10px;font-size:12.5px;line-height:1.5;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.adm-ml-banner.ok{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
+.adm-ml-banner.warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
+.adm-ml-banner.err{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}
+.adm-ml-drop{
+  border:2px dashed #CBD5E1;border-radius:12px;padding:18px;text-align:center;
+  background:#F8FAFC;cursor:pointer;transition:border-color .15s,background .15s;
+}
+.adm-ml-drop:hover,.adm-ml-drop.drag{border-color:#E94B16;background:#FFF7ED}
+.adm-ml-drop strong{display:block;font-size:14px;color:#0C0F1A;margin-bottom:4px}
+.adm-ml-drop span{font-size:12px;color:#64748B}
+.adm-ml-queue{display:flex;flex-direction:column;gap:8px}
+.adm-ml-qitem{
+  display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;
+  padding:9px 11px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;
+}
+.adm-ml-qthumb{
+  width:52px;height:40px;border-radius:7px;object-fit:cover;background:#F1F5F9;
+  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#475569;overflow:hidden;
+}
+.adm-ml-qthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.adm-ml-qmeta{min-width:0}
+.adm-ml-qname{font-size:12.5px;font-weight:600;color:#0C0F1A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-ml-qsub{font-size:11.5px;color:#64748B;margin-top:2px}
+.adm-ml-prog{height:6px;background:#E2E8F0;border-radius:999px;overflow:hidden;margin-top:6px}
+.adm-ml-prog-fill{height:100%;background:#E94B16;width:0;transition:width .18s}
+.adm-ml-prog-fill.done{background:#10B981}
+.adm-ml-prog-fill.err{background:#EF4444}
+.adm-ml-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.adm-ml-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.adm-ml-tab{
+  all:unset;cursor:pointer;padding:6px 12px;border-radius:8px;font-size:12.5px;font-weight:600;
+  color:#475569;border:1px solid #E2E8F0;background:#fff;
+}
+.adm-ml-tab.on{background:#0C0F1A;border-color:#0C0F1A;color:#fff}
+.adm-ml-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px}
+.adm-ml-card{
+  border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;background:#fff;
+  display:flex;flex-direction:column;
+}
+.adm-ml-preview{
+  height:116px;background:#F1F5F9;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;color:#475569;font-size:12px;font-weight:700;
+}
+.adm-ml-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.adm-ml-kind{
+  position:absolute;top:7px;inset-inline-start:7px;padding:2px 7px;border-radius:6px;
+  font-size:10px;font-weight:700;background:rgba(12,15,26,.78);color:#fff;text-transform:uppercase;
+}
+.adm-ml-cbody{padding:9px 10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.adm-ml-cname{
+  font-size:12px;font-weight:600;color:#0C0F1A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.adm-ml-cmeta{font-size:11px;color:#64748B}
+.adm-ml-cacts{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.adm-ml-cacts button{font-size:11px;padding:4px 7px;border-radius:6px}
+.adm-fm-prog{height:6px;background:#E2E8F0;border-radius:999px;overflow:hidden;margin-top:6px;display:none}
+.adm-fm-prog.show{display:block}
+.adm-fm-prog-fill{height:100%;background:#E94B16;width:0;transition:width .18s}
+
+/* ============================================================================
+   ROCHD PRO — GLOBAL MOTION DESIGN SYSTEM & PREMIUM UI ELEVATION
+   Compositor-only (transform, opacity, clip-path) • RTL/LTR aware • Zero reflow
+   ============================================================================ */
+:root{
+  --dur-fast:160ms;
+  --dur-base:300ms;
+  --dur-med:560ms;
+  --dur-slow:820ms;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-spring:cubic-bezier(.34,1.32,.64,1);
+  --ease-sharp:cubic-bezier(.4,0,.2,1);
+  --shadow-elev-1:0 10px 28px -18px rgba(12,15,26,.18);
+  --shadow-elev-2:0 24px 54px -26px rgba(12,15,26,.28);
+  --shadow-luxury:0 32px 72px -30px rgba(12,15,26,.42);
+  --glow-copper:0 16px 40px -14px rgba(233,75,22,.55);
+}
+
+/* Razor-thin GPU scroll progress indicator inside header */
+.rp-scroll-progress{
+  position:absolute;inset:0 0 auto 0;height:2px;z-index:2;
+  background:linear-gradient(90deg,var(--copper) 0%,var(--copper-2) 60%,#FFD08A 100%);
+  transform:scaleX(0);transform-origin:left center;pointer-events:none;
+  will-change:transform;
+}
+html[dir="rtl"] .rp-scroll-progress{transform-origin:right center}
+
+/* Enhanced sticky header + active scroll-spy underline */
+.nav{transition:background var(--dur-base) var(--ease),border-color var(--dur-base) var(--ease),box-shadow var(--dur-base) var(--ease)}
+.nav.scrolled{
+  background:rgba(12,15,26,.92);
+  backdrop-filter:blur(22px) saturate(165%);
+  -webkit-backdrop-filter:blur(22px) saturate(165%);
+  border-bottom-color:rgba(255,255,255,.14);
+  box-shadow:0 14px 36px -24px rgba(0,0,0,.65);
+}
+.links a.active{color:#fff}
+.links a.active::after{transform:scaleX(1)}
+
+/* Smooth animated Mobile Drawer (replaces jarring display swap) */
+.mobile{
+  display:flex;opacity:0;visibility:hidden;pointer-events:none;
+  transform:translateY(-14px);
+  transition:opacity var(--dur-base) var(--ease),transform var(--dur-base) var(--ease),visibility var(--dur-base);
+}
+.mobile.open{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.mobile a{
+  opacity:0;transform:translateY(12px);
+  transition:color var(--dur-fast) var(--ease),opacity var(--dur-med) var(--ease),transform var(--dur-med) var(--ease);
+}
+.mobile.open a{opacity:1;transform:none}
+.mobile.open a:nth-child(1){transition-delay:40ms}
+.mobile.open a:nth-child(2){transition-delay:80ms}
+.mobile.open a:nth-child(3){transition-delay:120ms}
+.mobile.open a:nth-child(4){transition-delay:160ms}
+.mobile.open a:nth-child(5){transition-delay:200ms}
+.mobile.open a:nth-child(6){transition-delay:240ms}
+.mobile.open a:nth-child(7){transition-delay:280ms}
+
+/* Tactile button micro-interactions & sheen */
+.btn,.adm-btn,.crs-btn,.stu-btn{
+  position:relative;overflow:hidden;
+  transition:transform var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),box-shadow var(--dur-base) var(--ease),color var(--dur-fast) var(--ease);
+}
+.btn-primary::after,.hero-mode-btn::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.22) 50%,transparent 75%);
+  transform:translateX(-120%);transition:transform .65s var(--ease);
+}
+.btn-primary:hover::after,.hero-mode-btn:hover::after{transform:translateX(120%)}
+.btn:active,.adm-btn:active,.crs-btn:active,.stu-btn:active{transform:scale(.975)}
+.rp-mag{will-change:transform}
+
+/* Multi-variant Scroll Reveal System (compositor-only) */
+.sr-in{
+  opacity:0;transform:translate3d(0,22px,0);
+  transition:opacity var(--dur-med) var(--ease),transform var(--dur-med) var(--ease);
+}
+.sr-in.visible{opacity:1;transform:none}
+
+.sr-mask{
+  opacity:0;clip-path:inset(0 0 22% 0);transform:translate3d(0,18px,0);
+  transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease),clip-path var(--dur-slow) var(--ease);
+}
+.sr-mask.visible{opacity:1;clip-path:inset(0 0 0 0);transform:none}
+
+.sr-scale{
+  opacity:0;transform:scale(.965) translate3d(0,16px,0);
+  transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease);
+}
+.sr-scale.visible{opacity:1;transform:none}
+
+.sr-side{
+  opacity:0;transform:translate3d(-24px,0,0);
+  transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease);
+}
+html[dir="rtl"] .sr-side{transform:translate3d(24px,0,0)}
+.sr-side.visible{opacity:1;transform:none}
+
+.sr-img{
+  opacity:0;clip-path:inset(5% 0 0 0 round var(--r-lg));overflow:hidden;
+  transition:opacity var(--dur-slow) var(--ease),clip-path var(--dur-slow) var(--ease);
+}
+.sr-img > img{transform:scale(1.07);transition:transform 1.05s var(--ease)}
+.sr-img.visible{opacity:1;clip-path:inset(0 0 0 0 round var(--r-lg))}
+.sr-img.visible > img{transform:scale(1)}
+
+/* Automatic Stagger for Grid & List Children */
+.rp-stagger-item{
+  opacity:0;transform:translate3d(0,20px,0);
+  transition:opacity var(--dur-med) var(--ease),transform var(--dur-med) var(--ease);
+  transition-delay:var(--rp-d,0ms);
+}
+.rp-stagger-item.visible{opacity:1;transform:none}
+
+/* Subtle Parallax Host */
+[data-rp-parallax]{will-change:transform;transition:transform .12s linear}
+
+/* View / Route Transitions */
+@keyframes rpViewEnter{
+  from{opacity:0;transform:translate3d(0,12px,0)}
+  to{opacity:1;transform:none}
+}
+body.adm-mode #admRoot,
+body.stu-mode #stuRoot,
+body.cours-mode #coursesRoot{animation:rpViewEnter var(--dur-base) var(--ease) both}
+.adm-view.active{animation:rpViewEnter 280ms var(--ease) both}
+
+/* Luxury Skeleton Shimmer (for dynamic data loading) */
+@keyframes rpShimmer{
+  0%{background-position:200% 0}
+  100%{background-position:-200% 0}
+}
+.rp-skeleton-card{
+  border-radius:var(--r-lg);border:1px solid var(--line-light);background:#fff;
+  overflow:hidden;display:flex;flex-direction:column;
+}
+.rp-skel-bar,.rp-skel-media{
+  background:linear-gradient(90deg,#EFF2F8 25%,#E2E8F2 50%,#EFF2F8 75%);
+  background-size:200% 100%;animation:rpShimmer 1.35s ease-in-out infinite;
+}
+.rp-skel-media{aspect-ratio:16/10;width:100%}
+.rp-skel-body{padding:18px;display:flex;flex-direction:column;gap:10px}
+.rp-skel-bar{height:12px;border-radius:6px}
+
+/* Editorial Section Elevation & Hairline Polish */
+.sec-head h2,.sec-title{text-wrap:balance}
+.ccard{
+  position:relative;box-shadow:0 2px 10px -8px rgba(12,15,26,.12);
+  transition:transform var(--dur-base) var(--ease),border-color var(--dur-base) var(--ease),box-shadow var(--dur-base) var(--ease);
+}
+.ccard::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;
+  background:linear-gradient(125deg,rgba(255,138,61,.08) 0%,transparent 38%,transparent 100%);
+  transition:opacity var(--dur-base) var(--ease);
+}
+.ccard:hover{
+  transform:translate3d(0,-5px,0);
+  border-color:rgba(233,75,22,.36);
+  box-shadow:var(--shadow-elev-2);
+}
+.ccard:hover::before{opacity:1}
+.ccard:hover .ccard-media img{transform:scale(1.055)}
+.ccard-media img{transition:transform .65s var(--ease)}
+
+/* Filter bar refined transition */
+.filter-btn{transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+.filter-btn:active{transform:scale(.96)}
+.filter-btn.on{box-shadow:0 8px 20px -12px rgba(12,15,26,.45)}
+
+/* Video Shorts hover glow & lift */
+.v-card{transition:transform var(--dur-base) var(--ease),box-shadow var(--dur-base) var(--ease),border-color var(--dur-base) var(--ease)}
+.v-card:hover{transform:translate3d(0,-6px,0);box-shadow:var(--shadow-luxury)}
+.v-card .v-play{transition:transform var(--dur-base) var(--ease-spring),background var(--dur-fast) var(--ease),box-shadow var(--dur-base) var(--ease)}
+.v-card:hover .v-play{transform:translate(-50%,-50%) scale(1.1);box-shadow:var(--glow-copper)}
+
+/* Methodology steps editorial micro-shift */
+.meth-step{transition:background var(--dur-base) var(--ease),border-color var(--dur-base) var(--ease),transform var(--dur-base) var(--ease)}
+.meth-step:hover{transform:translateX(4px);border-color:rgba(255,138,61,.38)}
+html[dir="rtl"] .meth-step:hover{transform:translateX(-4px)}
+.formula-col{transition:background var(--dur-base) var(--ease),border-color var(--dur-base) var(--ease),transform var(--dur-base) var(--ease)}
+.formula-col:hover{transform:translate3d(0,-4px,0);border-color:rgba(255,138,61,.34)}
+
+/* Gallery smooth zoom & caption glide */
+.gal-item{transition:transform var(--dur-base) var(--ease),box-shadow var(--dur-base) var(--ease)}
+.gal-item:hover{transform:translate3d(0,-4px,0);box-shadow:var(--shadow-elev-2)}
+.gal-item img{transition:transform .7s var(--ease)}
+.gal-item:hover img{transform:scale(1.06)}
+
+/* Certification panel subtle copper edge shimmer */
+.cert-panel{
+  box-shadow:var(--shadow-elev-1);
+  transition:box-shadow var(--dur-med) var(--ease),border-color var(--dur-med) var(--ease);
+}
+.cert-panel:hover{box-shadow:var(--shadow-elev-2);border-color:rgba(233,75,22,.22)}
+
+/* Partner cards clean luxury hover */
+.partner-card,.partner{
+  transition:transform var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease),filter var(--dur-base) var(--ease);
+}
+.partner-card:hover,.partner:hover{
+  transform:translate3d(0,-3px,0);
+  border-color:rgba(233,75,22,.28);
+  box-shadow:0 12px 26px -16px rgba(12,15,26,.2);
+}
+
+/* Contact info row directional micro-shift */
+.cinfo-row{transition:transform var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.cinfo-row:hover{transform:translateX(4px);border-color:rgba(255,138,61,.35)}
+html[dir="rtl"] .cinfo-row:hover{transform:translateX(-4px)}
+
+/* Form inputs & error feedback polish */
+.inp,.adm-inp,.stu-inp,.crs-inp{transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease)}
+.ferr:not(:empty){animation:rpViewEnter 220ms var(--ease) both}
+
+/* Footer elevated copper hairline & animated underline links */
+.footer{position:relative;overflow:hidden}
+.footer::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent 0%,rgba(233,75,22,.45) 50%,transparent 100%);
+}
+.footer li a{position:relative;display:inline-block}
+.footer li a::after{
+  content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;
+  background:var(--copper-2);transform:scaleX(0);transform-origin:left;
+  transition:transform var(--dur-fast) var(--ease);
+}
+html[dir="rtl"] .footer li a::after{transform-origin:right}
+.footer li a:hover::after{transform:scaleX(1)}
+
+/* E-Learning, Student Portal & Admin SaaS Micro-Interactions */
+.crs-card{transition:transform var(--dur-base) var(--ease),border-color var(--dur-base) var(--ease),box-shadow var(--dur-base) var(--ease)}
+.crs-card:hover{transform:translate3d(0,-5px,0);box-shadow:var(--shadow-elev-2)}
+.crs-card-media img{transition:transform .65s var(--ease)}
+.crs-card:hover .crs-card-media img{transform:scale(1.05)}
+.stu-card{transition:transform var(--dur-base) var(--ease),box-shadow var(--dur-base) var(--ease),border-color var(--dur-base) var(--ease)}
+.stu-card:hover{box-shadow:var(--shadow-elev-1)}
+.adm-kpi{transition:transform var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+.adm-kpi:hover{transform:translate3d(0,-3px,0);border-color:rgba(233,75,22,.28);box-shadow:0 14px 28px -20px rgba(12,15,26,.22)}
+.adm-nav-link{transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease)}
+.adm-nav-link:hover{transform:translateX(2px)}
+html[dir="rtl"] .adm-nav-link:hover{transform:translateX(-2px)}
+.adm-table tbody tr{transition:background var(--dur-fast) var(--ease)}
+.adm-toast{animation:rpViewEnter 240ms var(--ease) both}
+
+/* Modal dialogs crisp entrance */
+.overlay.open .cdetail-dialog,
+.overlay.open .reg-dialog,
+.reg-overlay.open .reg-dialog,
+.adm-modal-ov.open .adm-modal,
+.adm-ml-ov.open .adm-ml-dlg{
+  animation:popUp 280ms var(--ease) both;
+}
+
+/* Accessibility: honor prefers-reduced-motion cleanly */
+@media (prefers-reduced-motion:reduce){
+  .sr-in,.sr-mask,.sr-scale,.sr-side,.sr-img,.rp-stagger-item,.mobile,.mobile a{
+    opacity:1!important;transform:none!important;clip-path:none!important;
+  }
+  .rp-scroll-progress{display:none!important}
+  .rp-skel-bar,.rp-skel-media{animation:none!important}
+}
+
+/* Responsive hygiene across 360px → 1920px */
+@media (max-width:768px){
+  .sr-side{transform:translate3d(0,18px,0)}
+  html[dir="rtl"] .sr-side{transform:translate3d(0,18px,0)}
+}
+@media (min-width:1680px){
+  :root{--container:1340px}
+}
 </style>
 </head>
 <body id="top">
 
 <!-- HEADER (Top Bar Contract: Brand — 5 single-line links — Language + 1 Primary CTA) -->
 <header class="nav" id="nav">
+  <div class="rp-scroll-progress" id="rpScrollProgress" aria-hidden="true"></div>
   <div class="nav-inner">
     <a class="brand" href="#accueil">
       <img src="/assets/aistudio/imgi_2_cropped-2C3463DD-F931-4230-9BA5-FE6F10D2A4A7-scaled-1_7743e2c5.jpeg" alt="Logo Rochd Pro" width="38" height="38" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
@@ -2673,7 +3025,7 @@ body.cours-mode #coursesRoot{display:block}
   <!-- 2. FORMATIONS (13 Exact Courses — Crisp White Surface) -->
   <section class="sec sec-light" id="formations">
     <div class="sec-inner">
-      <div class="sec-head sr-in">
+      <div class="sec-head sr-mask">
         <div>
           <span class="sec-kicker" data-i="fk">Nos programmes</span>
           <h2><span data-i="fh1">13 formations</span> <em data-i="fh2">100% pratiques</em></h2>
@@ -2681,7 +3033,7 @@ body.cours-mode #coursesRoot{display:block}
         </div>
         <button type="button" class="btn btn-dark" data-open-reg data-i="fcta">S'inscrire maintenant</button>
       </div>
-      <div class="filter-bar" id="courseFilters" role="tablist" aria-label="Filtrer les formations"></div>
+      <div class="filter-bar sr-in" id="courseFilters" role="tablist" aria-label="Filtrer les formations"></div>
       <div class="courses-grid" id="coursesGrid"></div>
     </div>
   </section>
@@ -2689,7 +3041,7 @@ body.cours-mode #coursesRoot{display:block}
   <!-- 3. VIDEO TESTIMONIALS (7 YouTube Shorts — Soft Ice Surface) -->
   <section class="videos" id="temoignages">
     <div class="v-head-wrap">
-      <div class="v-head sr-in">
+      <div class="v-head sr-mask">
         <div>
           <span class="sec-kicker" data-i="vk">Témoignages</span>
           <h2 class="sec-title"><span data-i="vh1">Nos étudiants en parlent</span> <em data-i="vh2">mieux que nous</em></h2>
@@ -2706,7 +3058,7 @@ body.cours-mode #coursesRoot{display:block}
   <!-- 4. METHODOLOGY & FORMULAS (Deep Obsidian-Navy Band) -->
   <section class="sec sec-dark" id="methode">
     <div class="sec-inner">
-      <div class="sec-head sr-in">
+      <div class="sec-head sr-mask">
         <div>
           <span class="sec-kicker" data-i="mk">Notre méthode</span>
           <h2><span data-i="mh1">Apprendre par</span> <em data-i="mh2">la pratique réelle</em></h2>
@@ -2714,17 +3066,17 @@ body.cours-mode #coursesRoot{display:block}
         </div>
       </div>
       <div class="meth-grid">
-        <div class="meth-media sr-in">
-          <img src="/assets/aistudio/imgi_46_IMG_8641-scaled-r353jctpgb5bnxjh81smplwou5uy3lrcxswkllym6c_1ea96bfa.jpeg" alt="Atelier pratique encadré en salle de formation Rochd Pro" loading="lazy" decoding="async">
+        <div class="meth-media sr-img">
+          <img src="/assets/aistudio/imgi_46_IMG_8641-scaled-r353jctpgb5bnxjh81smplwou5uy3lrcxswkllym6c_1ea96bfa.jpeg" alt="Atelier pratique encadré en salle de formation Rochd Pro" loading="lazy" decoding="async" data-rp-parallax="18">
           <div class="meth-media-cap">
             <strong data-i="mm_tag">Atelier encadré</strong>
             <span data-i="mm_desc">Accompagnement pas à pas sur poste individuel avec exercices pratiques et projection directe.</span>
           </div>
         </div>
-        <div class="meth-steps sr-in" id="methSteps"></div>
+        <div class="meth-steps sr-side" id="methSteps"></div>
       </div>
 
-      <div class="formulas-strip sr-in">
+      <div class="formulas-strip sr-scale">
         <div class="formula-col">
           <span class="f-kicker" data-i="fm1_k">Format 01</span>
           <h4 data-i="fm1_t">Présentiel à Vieux Kouba</h4>
@@ -2747,14 +3099,14 @@ body.cours-mode #coursesRoot{display:block}
   <!-- 5. CURATED GALLERY & LIGHTBOX (Crisp White Band) -->
   <section class="sec sec-light" id="galerie">
     <div class="sec-inner">
-      <div class="sec-head sr-in">
+      <div class="sec-head sr-mask">
         <div>
           <span class="sec-kicker" data-i="gk">La vie à l'école</span>
           <h2><span data-i="gh1">Galerie</span> <em data-i="gh2">Rochd Pro</em></h2>
           <p class="sec-sub" data-i="gsub">Découvrez nos cérémonies de remise d'attestations, nos espaces et nos séances pratiques en images. Cliquez pour agrandir.</p>
         </div>
       </div>
-      <div class="filter-bar" id="galleryFilters" role="tablist" aria-label="Filtrer la galerie"></div>
+      <div class="filter-bar sr-in" id="galleryFilters" role="tablist" aria-label="Filtrer la galerie"></div>
       <div class="gal-grid" id="galleryGrid"></div>
     </div>
   </section>
@@ -2762,9 +3114,9 @@ body.cours-mode #coursesRoot{display:block}
   <!-- 6. CERTIFICATION & 17 REAL PARTNERS (Soft Ice Band) -->
   <section class="sec sec-ice" id="certification">
     <div class="sec-inner">
-      <div class="cert-panel sr-in">
-        <div class="cert-media">
-          <img src="/assets/aistudio/imgi_30_Capture-decran-2025-04-02-a-15.36.54-1-1-scaled_f2df9d64.jpeg" alt="Cérémonie officielle de remise des attestations Rochd Pro" loading="lazy" decoding="async">
+      <div class="cert-panel sr-scale">
+        <div class="cert-media sr-img">
+          <img src="/assets/aistudio/imgi_30_Capture-decran-2025-04-02-a-15.36.54-1-1-scaled_f2df9d64.jpeg" alt="Cérémonie officielle de remise des attestations Rochd Pro" loading="lazy" decoding="async" data-rp-parallax="16">
         </div>
         <div class="cert-copy">
           <span class="sec-kicker" data-i="ck">Agrément &amp; certification</span>
@@ -2796,7 +3148,7 @@ body.cours-mode #coursesRoot{display:block}
   <section class="sec sec-dark" id="contact">
     <div class="sec-inner">
       <div class="contact-grid">
-        <div class="sr-in">
+        <div class="sr-side">
           <span class="sec-kicker" data-i="ctk">Contact</span>
           <h2 class="sec-title"><span data-i="cth1">Parlons de votre</span> <em data-i="cth2">projet</em></h2>
           <p class="sec-sub" data-i="ctsub">Une question sur un programme ou un besoin de formation pour votre équipe ? Écrivez-nous ou lancez directement votre inscription en ligne.</p>
@@ -2846,7 +3198,7 @@ body.cours-mode #coursesRoot{display:block}
           </div>
         </div>
 
-        <div class="cform-card sr-in">
+        <div class="cform-card sr-scale">
           <h3 data-i="cf_title">Envoyer un message</h3>
           <p data-i="cf_sub">Notre équipe pédagogique vous répondra dans les plus brefs délais.</p>
           <form id="contactForm" novalidate>
@@ -2890,7 +3242,7 @@ body.cours-mode #coursesRoot{display:block}
 
 <!-- FOOTER -->
 <footer class="footer">
-  <div class="footer-inner">
+  <div class="footer-inner sr-in">
     <div>
       <a class="brand" href="#accueil">
         <img src="/assets/aistudio/imgi_2_cropped-2C3463DD-F931-4230-9BA5-FE6F10D2A4A7-scaled-1_7743e2c5.jpeg" alt="Logo Rochd Pro" width="38" height="38" loading="lazy">
@@ -3447,6 +3799,7 @@ body.cours-mode #coursesRoot{display:block}
                 <div class="adm-fm-stats" id="admFmStats"></div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="adm-btn adm-btn-sm" id="admFmMediaBtn" data-i="adm_ml_open_btn">Médiathèque Neon</button>
                 <button type="button" class="adm-btn adm-btn-sm" id="admFmCatsBtn" data-i="adm_fm_cats_btn">Gérer les catégories</button>
                 <button type="button" class="adm-btn adm-btn-sm adm-btn-primary" id="admFmNewBtn" data-i="adm_fm_new_btn">+ Nouvelle formation</button>
               </div>
@@ -3470,6 +3823,7 @@ body.cours-mode #coursesRoot{display:block}
                 <p data-i="adm_crs_sub">Indépendant des 13 formations professionnelles : gérez les cours, modules, leçons, aperçus gratuits et accès étudiants.</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="adm-btn adm-btn-sm" id="admCrsMediaBtn" data-i="adm_ml_open_btn">Médiathèque Neon</button>
                 <a href="#/cours" class="adm-btn adm-btn-sm" data-i="adm_crs_view_public">Voir le catalogue public</a>
                 <button type="button" class="adm-btn adm-btn-sm adm-btn-primary" id="admCrsNewBtn" data-i="adm_crs_new">+ Nouveau cours</button>
               </div>
@@ -3488,6 +3842,19 @@ body.cours-mode #coursesRoot{display:block}
               <h3 data-i="adm_st_info_title">État de la base de données</h3>
               <p id="admStNotice"></p>
               <div class="adm-stat-row" id="admStorageStats"></div>
+            </div>
+
+            <div class="adm-set-card full">
+              <h3 data-i="adm_ml_card_title">Stockage des fichiers (Neon Object Storage)</h3>
+              <div class="adm-ml-banner warn" id="admNeonStorageBanner" style="margin:8px 0 12px">
+                <span id="admNeonStorageText">Vérification de Neon Object Storage...</span>
+              </div>
+              <div class="adm-stat-row" id="admNeonStorageStats"></div>
+              <div class="adm-set-actions" style="margin-top:12px">
+                <button type="button" class="adm-btn adm-btn-primary" id="admNeonStorageOpenBtn" data-i="adm_ml_open_btn">Médiathèque Neon</button>
+                <button type="button" class="adm-btn" id="admNeonStorageRefreshBtn" data-i="adm_ml_refresh">Actualiser le statut</button>
+              </div>
+              <p style="font-size:12px;color:#64748B;margin-top:10px" data-i="adm_ml_egress_note">Stockage exclusif Neon Object Storage (API S3 path-style). Les images sont optimisées en WebP avant envoi et les vidéos utilisent le téléversement multipart pour protéger le quota mensuel de transfert (Free Plan : 5 Go/mois partagés).</p>
             </div>
 
             <div class="adm-set-card">
@@ -4219,6 +4586,44 @@ const T = {
     adm_auth_db_missing: "Base Neon PostgreSQL non configurée : ajoutez DATABASE_URL dans les variables d'environnement / Secrets (Cloudflare Pages → Settings → Environment variables ou AI Studio Secrets) puis redéployez.",
     adm_auth_db_failed: "DATABASE_URL détectée, mais la connexion à Neon PostgreSQL a échoué. Vérifiez la validité de la chaîne de connexion, le mode SSL et que la base Neon est active.",
     adm_auth_api_unreachable: "API backend inaccessible (/api/admin/auth/status). Vérifiez que les Cloudflare Pages Functions (/functions) ou le serveur Node.js sont bien déployés avec la dernière version.",
+    adm_ml_open_btn: 'Médiathèque Neon',
+    adm_ml_pick_btn: 'Médiathèque',
+    adm_ml_card_title: 'Stockage des fichiers (Neon Object Storage)',
+    adm_ml_title: 'Médiathèque — Neon Object Storage',
+    adm_ml_sub: 'Téléversez, prévisualisez, remplacez ou réutilisez vos images (WebP), PDF et vidéos (multipart) stockés dans Neon.',
+    adm_ml_refresh: 'Actualiser',
+    adm_ml_close: 'Fermer',
+    adm_ml_drop_title: 'Glissez-déposez vos fichiers ici ou cliquez pour choisir',
+    adm_ml_drop_sub: 'Images (PNG, JPG, WebP, GIF), PDF/Docs ou vidéos (MP4, WebM, MOV) — sélection multiple prise en charge.',
+    adm_ml_upload_all: 'Téléverser vers Neon',
+    adm_ml_clear_queue: 'Vider la file',
+    adm_ml_tab_all: 'Tous',
+    adm_ml_tab_img: 'Images',
+    adm_ml_tab_vid: 'Vidéos',
+    adm_ml_tab_att: 'PDF / Docs',
+    adm_ml_search_ph: 'Rechercher un fichier...',
+    adm_ml_empty: 'Aucun fichier enregistré dans la médiathèque pour ce filtre.',
+    adm_ml_loading: 'Chargement des fichiers...',
+    adm_ml_use: 'Utiliser',
+    adm_ml_copy: 'Copier URL',
+    adm_ml_replace: 'Remplacer',
+    adm_ml_delete: 'Supprimer',
+    adm_ml_retry: 'Réessayer',
+    adm_ml_copied: 'URL permanente copiée',
+    adm_ml_confirm_del: 'Supprimer définitivement ce fichier de Neon Object Storage et de la médiathèque ?',
+    adm_ml_status_ok: 'Neon Object Storage connecté et opérationnel.',
+    adm_ml_status_unconf: 'Neon Object Storage non configuré. Variables manquantes :',
+    adm_ml_status_unreach: 'Variables détectées mais le bucket Neon est inaccessible :',
+    adm_ml_egress_note: 'Stockage exclusif Neon Object Storage (API S3 path-style). Les images sont optimisées en WebP avant envoi et les vidéos utilisent le téléversement multipart pour protéger le quota mensuel de transfert (Free Plan : 5 Go/mois partagés).',
+    adm_ml_replacing: 'Mode remplacement : sélectionnez le nouveau fichier pour remplacer',
+    adm_ml_cancel_replace: 'Annuler le remplacement',
+    adm_ml_upload_done: 'Fichier téléversé dans Neon',
+    adm_ml_fallback_local: 'Stockage Neon non configuré : image enregistrée localement (dev uniquement).',
+    adm_ml_stat_img: 'Images',
+    adm_ml_stat_vid: 'Vidéos',
+    adm_ml_stat_att: 'PDF / Docs',
+    adm_ml_stat_prf: 'Preuves',
+    adm_ml_stat_tot: 'Volume total',
     adm_auth_env_note: 'Authentification sécurisée via la base Neon PostgreSQL et les secrets serveur.',
     adm_auth_setup_note: 'Première exécution : définissez un mot de passe robuste (8 caractères minimum). Ce formulaire sera verrouillé après création.',
     adm_auth_login_note: 'Session serveur chiffrée stockée en mémoire uniquement (expire automatiquement après 24h).',
@@ -4755,6 +5160,44 @@ const T = {
     adm_auth_db_missing: 'قاعدة Neon PostgreSQL غير مهيأة بعد: أضف DATABASE_URL في متغيرات البيئة / Secrets (في Cloudflare Pages عبر Settings → Environment variables أو في AI Studio Secrets) ثم أعد النشر.',
     adm_auth_db_failed: 'تم العثور على DATABASE_URL لكن فشل الاتصال بقاعدة Neon PostgreSQL. تحقق من صحة رابط الاتصال وإعدادات SSL وأن قاعدة Neon نشطة.',
     adm_auth_api_unreachable: 'تعذر الوصول إلى خادم API (/api/admin/auth/status). تأكد من نشر Cloudflare Pages Functions (/functions) أو خادم Node.js بأحدث نسخة.',
+    adm_ml_open_btn: 'مكتبة الوسائط Neon',
+    adm_ml_pick_btn: 'مكتبة الوسائط',
+    adm_ml_card_title: 'تخزين الملفات (Neon Object Storage)',
+    adm_ml_title: 'مكتبة الوسائط — Neon Object Storage',
+    adm_ml_sub: 'ارفع الصور (WebP) وملفات PDF والفيديوهات (رفع مجزأ) مع المعاينة والاستبدال الآمن وإعادة الاستخدام عبر Neon.',
+    adm_ml_refresh: 'تحديث',
+    adm_ml_close: 'إغلاق',
+    adm_ml_drop_title: 'اسحب الملفات وأفلتها هنا أو انقر للاختيار',
+    adm_ml_drop_sub: 'صور (PNG, JPG, WebP, GIF) أو PDF/مستندات أو فيديوهات (MP4, WebM, MOV) — يدعم رفع عدة ملفات.',
+    adm_ml_upload_all: 'رفع إلى Neon',
+    adm_ml_clear_queue: 'مسح القائمة',
+    adm_ml_tab_all: 'الكل',
+    adm_ml_tab_img: 'الصور',
+    adm_ml_tab_vid: 'الفيديوهات',
+    adm_ml_tab_att: 'PDF / مستندات',
+    adm_ml_search_ph: 'ابحث عن ملف...',
+    adm_ml_empty: 'لا توجد ملفات محفوظة في مكتبة الوسائط لهذا التصنيف.',
+    adm_ml_loading: 'جاري تحميل الملفات...',
+    adm_ml_use: 'اختيار',
+    adm_ml_copy: 'نسخ الرابط',
+    adm_ml_replace: 'استبدال',
+    adm_ml_delete: 'حذف',
+    adm_ml_retry: 'إعادة المحاولة',
+    adm_ml_copied: 'تم نسخ الرابط الدائم',
+    adm_ml_confirm_del: 'هل تريد حذف هذا الملف نهائياً من Neon Object Storage ومكتبة الوسائط؟',
+    adm_ml_status_ok: 'Neon Object Storage متصل ويعمل بنجاح.',
+    adm_ml_status_unconf: 'Neon Object Storage غير مهيأ بعد. المتغيرات الناقصة:',
+    adm_ml_status_unreach: 'تم العثور على المتغيرات لكن تعذر الوصول إلى الحاوية:',
+    adm_ml_egress_note: 'تخزين حصري عبر Neon Object Storage (واجهة S3 بنمط path-style). يتم ضغط الصور تلقائياً إلى WebP ورفع الفيديوهات بشكل مجزأ لحماية حصة نقل البيانات الشهرية (الخطة المجانية: 5GB شهرياً مشتركة).',
+    adm_ml_replacing: 'وضع الاستبدال: اختر الملف الجديد لاستبدال',
+    adm_ml_cancel_replace: 'إلغاء الاستبدال',
+    adm_ml_upload_done: 'تم رفع الملف إلى Neon بنجاح',
+    adm_ml_fallback_local: 'تخزين Neon غير مهيأ: حُفظت الصورة محلياً (للتطوير فقط).',
+    adm_ml_stat_img: 'الصور',
+    adm_ml_stat_vid: 'الفيديوهات',
+    adm_ml_stat_att: 'PDF / مستندات',
+    adm_ml_stat_prf: 'الإثباتات',
+    adm_ml_stat_tot: 'الحجم الإجمالي',
     adm_auth_env_note: 'مصادقة آمنة مرتبطة بقاعدة Neon PostgreSQL وإعدادات الخادم.',
     adm_auth_setup_note: 'التشغيل الأول: اختر كلمة مرور قوية (8 أحرف على الأقل). سيتم قفل هذا النموذج بعد الإنشاء.',
     adm_auth_login_note: 'جلسة خادم آمنة تُحفظ في الذاكرة فقط (تنتهي تلقائياً بعد 24 ساعة).',
@@ -5399,11 +5842,25 @@ function renderCourses() {
   const homeCourses = COURSES.filter(c => c.showOnHome !== false);
   const list = activeCourseCat === 'all' ? homeCourses : homeCourses.filter(c => c.cat === activeCourseCat);
   if (!list.length) {
+    if (!formationsLoaded) {
+      for (let s = 0; s < 6; s++) {
+        const sk = document.createElement('div');
+        sk.className = 'rp-skeleton-card';
+        const sm = document.createElement('div'); sm.className = 'rp-skel-media';
+        const sb = document.createElement('div'); sb.className = 'rp-skel-body';
+        const b1 = document.createElement('div'); b1.className = 'rp-skel-bar'; b1.style.width = '45%';
+        const b2 = document.createElement('div'); b2.className = 'rp-skel-bar'; b2.style.width = '82%'; b2.style.height = '16px';
+        const b3 = document.createElement('div'); b3.className = 'rp-skel-bar'; b3.style.width = '94%';
+        const b4 = document.createElement('div'); b4.className = 'rp-skel-bar'; b4.style.width = '68%';
+        sb.append(b1, b2, b3, b4);
+        sk.append(sm, sb);
+        grid.appendChild(sk);
+      }
+      return;
+    }
     const empty = document.createElement('p');
     empty.style.cssText = 'grid-column:1/-1;text-align:center;color:var(--muted);padding:32px 16px;font-size:15px';
-    empty.textContent = !formationsLoaded
-      ? tr('adm_fm_loading')
-      : (formationsLoadFailed ? tr('fm_load_error') : tr('fm_empty_public'));
+    empty.textContent = formationsLoadFailed ? tr('fm_load_error') : tr('fm_empty_public');
     grid.appendChild(empty);
     return;
   }
@@ -6722,6 +7179,7 @@ async function admApi(url, opts = {}) {
   if (!res.ok) {
     const err = new Error(data.error || `HTTP ${res.status}`);
     err.status = res.status;
+    err.code = data.code || '';
     err.data = data;
     throw err;
   }
@@ -7118,7 +7576,7 @@ function admRenderActiveView() {
   else if (admRoute === 'etudiants') admRenderStudents();
   else if (admRoute === 'formations') admLoadFormations();
   else if (admRoute === 'cours') admCrsLoadList();
-  else if (admRoute === 'parametres') admRenderSettings();
+  else if (admRoute === 'parametres') { admRenderSettings(); admLoadNeonStorageStatus(); }
 }
 
 /* ============================================================================
@@ -8372,42 +8830,82 @@ function admOpenFormationModal(existing) {
   const uploadBtn = admEl('button', 'adm-btn adm-btn-sm', tr('adm_fm_upload_btn'));
   uploadBtn.type = 'button';
   uploadBtn.onclick = () => fileInp.click();
-  fileInp.onchange = () => {
+  const pickBtn = admEl('button', 'adm-btn adm-btn-sm', tr('adm_ml_pick_btn'));
+  pickBtn.type = 'button';
+  pickBtn.onclick = () => admOpenMediaLibrary({
+    filter: 'image',
+    entityType: 'formation',
+    entityId: existing?.id || '',
+    onSelect: item => {
+      if (item && item.url) {
+        iImg.value = item.url;
+        prev.src = item.url;
+        clearErr();
+      }
+    }
+  });
+  const progWrap = admEl('div', 'adm-fm-prog');
+  const progFill = admEl('div', 'adm-fm-prog-fill');
+  progWrap.append(progFill);
+  const progLbl = admEl('div', '');
+  progLbl.style.cssText = 'font-size:11.5px;color:#64748B;margin-top:4px;display:none';
+  fileInp.onchange = async () => {
     const file = fileInp.files?.[0];
     if (!file) return;
-    if (file.size > 7 * 1024 * 1024) {
-      showErr(lang === 'ar' ? 'الحد الأقصى لحجم الصورة هو 7 ميجابايت.' : 'Taille maximale de l\'image : 7 Mo.');
+    if (file.size > 12 * 1024 * 1024) {
+      showErr(lang === 'ar' ? 'الحد الأقصى لحجم الصورة هو 12 ميجابايت.' : "Taille maximale de l'image : 12 Mo.");
       return;
     }
     clearErr();
     uploadBtn.disabled = true;
+    pickBtn.disabled = true;
     uploadBtn.textContent = tr('adm_fm_uploading');
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const up = await admApi('/api/admin/formations/upload-image', {
-          method: 'POST',
-          body: JSON.stringify({ dataUrl: String(reader.result || '') })
-        });
-        if (up && up.url) {
-          iImg.value = up.url;
-          prev.src = up.url;
-          admToast(lang === 'ar' ? 'تم رفع الصورة بنجاح' : 'Image téléversée avec succès', 'success');
+    progWrap.classList.add('show');
+    progFill.style.width = '5%';
+    progLbl.style.display = 'block';
+    progLbl.textContent = lang === 'ar' ? 'جاري ضغط الصورة (WebP)...' : 'Optimisation WebP...';
+    try {
+      const optFile = await admCompressImageToWebP(file, 1600, 0.84);
+      const localUrl = URL.createObjectURL(optFile);
+      prev.src = localUrl;
+      const res = await admUploadFileToNeon(optFile, {
+        kind: 'cover',
+        entityType: 'formation',
+        entityId: existing?.id || '',
+        allowLocalCoverFallback: true,
+        onProgress: (pct, msg) => {
+          progFill.style.width = `${Math.max(5, Math.min(100, Math.round(pct)))}%`;
+          progLbl.textContent = msg || `${Math.round(pct)}%`;
         }
-      } catch (err) {
-        showErr(err.message || tr('adm_toast_err'));
-      } finally {
-        uploadBtn.disabled = false;
-        uploadBtn.textContent = tr('adm_fm_upload_btn');
-        fileInp.value = '';
+      });
+      URL.revokeObjectURL(localUrl);
+      if (res && res.url) {
+        iImg.value = res.url;
+        prev.src = res.url;
+        progFill.style.width = '100%';
+        const missTxt = res.fallbackLocal && Array.isArray(res.missingEnvVars) && res.missingEnvVars.length
+          ? ` — ${res.missingEnvVars.join(', ')}`
+          : '';
+        progLbl.textContent = res.fallbackLocal
+          ? tr('adm_ml_fallback_local') + missTxt
+          : tr('adm_ml_upload_done');
+        admToast(res.fallbackLocal ? tr('adm_ml_fallback_local') + missTxt : tr('adm_ml_upload_done'), res.fallbackLocal ? 'info' : 'success');
       }
-    };
-    reader.readAsDataURL(file);
+    } catch (err) {
+      progFill.style.width = '0%';
+      progLbl.style.display = 'none';
+      showErr(err.message || tr('adm_toast_err'));
+    } finally {
+      uploadBtn.disabled = false;
+      pickBtn.disabled = false;
+      uploadBtn.textContent = tr('adm_fm_upload_btn');
+      fileInp.value = '';
+    }
   };
   const imgCtrl = admEl('div', 'adm-fm-img-ctrl');
   const upRow = admEl('div'); upRow.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap';
-  upRow.append(uploadBtn, fileInp);
-  imgCtrl.append(admEl('label', '', tr('adm_fm_lbl_img_url')), iImg, upRow);
+  upRow.append(uploadBtn, pickBtn, fileInp);
+  imgCtrl.append(admEl('label', '', tr('adm_fm_lbl_img_url')), iImg, upRow, progWrap, progLbl);
   imgBox.append(prev, imgCtrl);
 
   const iDescFr = mkInp('textarea', existing?.descFr || '');
@@ -9923,6 +10421,7 @@ function crsBuildCourseCard(c, showResume) {
     img.src = safeCover;
     img.alt = crsPick(c, 'titleFr', 'titleAr');
     img.loading = 'lazy';
+    img.decoding = 'async';
     img.onerror = () => { img.replaceWith(admEl('div', 'crs-card-fallback', 'RP')); };
     media.append(img);
   } else {
@@ -11206,13 +11705,24 @@ function admCrsRenderWorkspace() {
     pubWrap.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;margin-top:20px';
     pubWrap.append(iPub, document.createTextNode(tr('adm_crs_pub')));
 
+    const iCoverRow = admEl('div', '');
+    iCoverRow.style.cssText = 'display:flex;gap:6px;align-items:center';
+    iCover.style.flex = '1';
+    const iCoverPick = admEl('button', 'adm-btn adm-btn-sm', tr('adm_ml_pick_btn'));
+    iCoverPick.type = 'button';
+    iCoverPick.onclick = () => admOpenMediaLibrary({
+      filter: 'image', entityType: 'course', entityId: c.id,
+      onSelect: item => { if (item?.url) iCover.value = item.url; }
+    });
+    iCoverRow.append(iCover, iCoverPick);
+
     g1.append(
       admCrsField(tr('adm_crs_lbl_tfr'), iTfr),
       admCrsField(tr('adm_crs_lbl_tar'), iTar),
       admCrsField(tr('adm_crs_lbl_cat'), iCat),
       admCrsField(tr('adm_crs_lbl_price'), iPrice),
       admCrsField(tr('adm_crs_lbl_dur'), iDur),
-      admCrsField(tr('adm_crs_lbl_cover'), iCover),
+      admCrsField(tr('adm_crs_lbl_cover'), iCoverRow),
       admCrsField(tr('adm_crs_lbl_order'), iOrder),
       pubWrap
     );
@@ -11426,13 +11936,23 @@ function admCrsOpenCourseModal(existing) {
   const iCat = admCrsInput('text', existing?.category || '');
   const iPrice = admCrsInput('number', existing?.priceDzd || 0);
   const iCov = admCrsInput('text', existing?.coverUrl || '', '/assets/courses/...');
+  const iCovRow = admEl('div', '');
+  iCovRow.style.cssText = 'display:flex;gap:6px;align-items:center';
+  iCov.style.flex = '1';
+  const iCovPick = admEl('button', 'adm-btn adm-btn-sm', tr('adm_ml_pick_btn'));
+  iCovPick.type = 'button';
+  iCovPick.onclick = () => admOpenMediaLibrary({
+    filter: 'image', entityType: 'course',
+    onSelect: item => { if (item?.url) iCov.value = item.url; }
+  });
+  iCovRow.append(iCov, iCovPick);
   wrap.append(
     admCrsField(tr('adm_crs_lbl_tfr'), iTfr),
     admCrsField(tr('adm_crs_lbl_tar'), iTar),
     admCrsField(tr('adm_crs_lbl_slug'), iSlug),
     admCrsField(tr('adm_crs_lbl_cat'), iCat),
     admCrsField(tr('adm_crs_lbl_price'), iPrice),
-    admCrsField(tr('adm_crs_lbl_cover'), iCov)
+    admCrsField(tr('adm_crs_lbl_cover'), iCovRow)
   );
   admOpenModal({
     title: tr('adm_crs_new'),
@@ -11514,10 +12034,20 @@ function admCrsOpenLessonModal(moduleId, les) {
   const fWrap = admEl('label', '');
   fWrap.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;margin-top:6px';
   fWrap.append(iFree, document.createTextNode(tr('adm_crs_lbl_free')));
+  const iVidRow = admEl('div', '');
+  iVidRow.style.cssText = 'display:flex;gap:6px;align-items:center';
+  iVid.style.flex = '1';
+  const iVidPick = admEl('button', 'adm-btn adm-btn-sm', tr('adm_ml_pick_btn'));
+  iVidPick.type = 'button';
+  iVidPick.onclick = () => admOpenMediaLibrary({
+    filter: 'video', entityType: 'lesson', entityId: les?.id || '',
+    onSelect: item => { if (item?.url) iVid.value = item.url; }
+  });
+  iVidRow.append(iVid, iVidPick);
   wrap.append(
     admCrsField(tr('adm_crs_lbl_tfr'), iTfr),
     admCrsField(tr('adm_crs_lbl_tar'), iTar),
-    admCrsField(tr('adm_crs_lbl_video'), iVid),
+    admCrsField(tr('adm_crs_lbl_video'), iVidRow),
     admCrsField(tr('adm_crs_lbl_min'), iMin),
     admCrsField(tr('adm_crs_lbl_order'), iOrd),
     admCrsField(tr('adm_crs_lbl_sfr'), iDfr),
@@ -11557,6 +12087,760 @@ function admCrsOpenLessonModal(moduleId, les) {
     ]
   });
 }
+
+/* ============================================================================
+   NEON OBJECT STORAGE — MEDIA LIBRARY & MULTIPART UPLOAD MANAGER
+   ============================================================================ */
+let admNeonStorageState = null;
+
+function admDetectMediaKind(file) {
+  const mime = String(file?.type || '').toLowerCase();
+  const name = String(file?.name || '').toLowerCase();
+  if (mime.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/.test(name)) return 'video';
+  if (mime === 'application/pdf' || mime.includes('word') || mime.includes('presentation') || mime.includes('excel') || /\.(pdf|docx?|pptx?|xlsx?|txt)$/.test(name)) return 'attachment';
+  return 'cover';
+}
+
+function admCompressImageToWebP(file, maxW = 1600, quality = 0.84) {
+  return new Promise(resolve => {
+    const mime = String(file?.type || '').toLowerCase();
+    if (!mime.startsWith('image/') || mime === 'image/gif' || mime === 'image/svg+xml' || mime === 'image/webp') {
+      resolve(file);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (!w || !h) { URL.revokeObjectURL(url); resolve(file); return; }
+        if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) { URL.revokeObjectURL(url); resolve(file); return; }
+        ctx.drawImage(img, 0, 0, w, h);
+        canvas.toBlob(blob => {
+          URL.revokeObjectURL(url);
+          if (!blob || blob.size >= file.size * 0.98) { resolve(file); return; }
+          const baseName = String(file.name || 'image').replace(/\.[^.]+$/, '') || 'image';
+          resolve(new File([blob], `${baseName}.webp`, { type: 'image/webp' }));
+        }, 'image/webp', quality);
+      } catch {
+        URL.revokeObjectURL(url);
+        resolve(file);
+      }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+
+function admXhrPut(url, body, headers, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', url, true);
+    if (headers && typeof headers === 'object') {
+      Object.entries(headers).forEach(([k, v]) => { if (v) xhr.setRequestHeader(k, String(v)); });
+    }
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable && typeof onProgress === 'function') onProgress(e.loaded, e.total);
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve({ status: xhr.status, etag: (xhr.getResponseHeader('ETag') || xhr.getResponseHeader('etag') || '').replace(/"/g, '') });
+      } else {
+        reject(new Error(`HTTP ${xhr.status}`));
+      }
+    };
+    xhr.onerror = () => reject(new Error(lang === 'ar' ? 'فشل الرفع إلى Neon (تحقق من إعدادات CORS).' : 'Échec réseau vers Neon Object Storage (vérifiez CORS du bucket).'));
+    xhr.send(body);
+  });
+}
+
+function admFileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result || ''));
+    r.onerror = () => reject(new Error('Failed to read file'));
+    r.readAsDataURL(file);
+  });
+}
+
+async function admUploadFileToNeon(file, opts = {}) {
+  const kind = opts.kind || admDetectMediaKind(file);
+  const onProgress = typeof opts.onProgress === 'function' ? opts.onProgress : () => {};
+  const mimeType = file.type || (kind === 'video' ? 'video/mp4' : kind === 'attachment' ? 'application/pdf' : 'image/webp');
+  const useMultipart = kind === 'video' || file.size > 8 * 1024 * 1024;
+
+  if (!useMultipart) {
+    let presign;
+    try {
+      presign = await admApi('/api/admin/media/presign', {
+        method: 'POST',
+        body: JSON.stringify({ kind, mimeType, byteSize: file.size, originalFilename: file.name })
+      });
+    } catch (err) {
+      if (opts.allowLocalCoverFallback && kind === 'cover' && String(err?.code || err?.message || '').includes('NEON_STORAGE_UNCONFIGURED')) {
+        onProgress(35, lang === 'ar' ? 'حفظ محلي مؤقت (dev)...' : 'Sauvegarde locale (dev)...');
+        const dataUrl = await admFileToDataUrl(file);
+        const up = await admApi('/api/admin/formations/upload-image', { method: 'POST', body: JSON.stringify({ dataUrl }) });
+        const miss = Array.isArray(up.missingEnvVars) && up.missingEnvVars.length
+          ? ` (${up.missingEnvVars.join(', ')})`
+          : '';
+        onProgress(100, tr('adm_ml_fallback_local') + miss);
+        return { url: up.url, mediaId: up.mediaId || '', fallbackLocal: true, missingEnvVars: up.missingEnvVars || [] };
+      }
+      throw err;
+    }
+    onProgress(10, lang === 'ar' ? 'جاري الرفع إلى Neon...' : 'Envoi vers Neon...');
+    await admXhrPut(presign.uploadUrl, file, presign.requiredHeaders || { 'Content-Type': presign.mimeType }, (loaded, total) => {
+      onProgress(10 + (loaded / Math.max(1, total)) * 80, `${Math.round((loaded / Math.max(1, total)) * 100)}%`);
+    });
+    onProgress(93, lang === 'ar' ? 'التحقق وحفظ البيانات...' : 'Vérification...');
+    const done = await admApi('/api/admin/media/complete', {
+      method: 'POST',
+      body: JSON.stringify({
+        mediaId: presign.mediaId,
+        storageKey: presign.storageKey,
+        kind: presign.kind,
+        mimeType: presign.mimeType,
+        byteSize: file.size,
+        originalFilename: file.name,
+        entityType: opts.entityType || '',
+        entityId: opts.entityId || '',
+        replaceMediaId: opts.replaceMediaId || ''
+      })
+    });
+    onProgress(100, tr('adm_ml_upload_done'));
+    return done;
+  }
+
+  /* Multipart upload (videos & files > 8 MiB) */
+  const init = await admApi('/api/admin/media/multipart/init', {
+    method: 'POST',
+    body: JSON.stringify({ kind, mimeType, byteSize: file.size, chunkSize: 5 * 1024 * 1024 })
+  });
+  const chunkSize = init.chunkSize || 5 * 1024 * 1024;
+  const totalParts = init.totalParts || Math.ceil(file.size / chunkSize);
+  const parts = [];
+  try {
+    for (let partNumber = 1; partNumber <= totalParts; partNumber++) {
+      const start = (partNumber - 1) * chunkSize;
+      const end = Math.min(file.size, start + chunkSize);
+      const chunk = file.slice(start, end);
+      let uploaded = null;
+      let lastErr = null;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const signed = await admApi('/api/admin/media/multipart/sign-part', {
+            method: 'POST',
+            body: JSON.stringify({ storageKey: init.storageKey, uploadId: init.uploadId, partNumber })
+          });
+          uploaded = await admXhrPut(signed.uploadUrl, chunk, {}, (loaded, total) => {
+            const overall = ((partNumber - 1) + (loaded / Math.max(1, total))) / totalParts;
+            onProgress(5 + overall * 88, `${partNumber}/${totalParts} · ${Math.round(overall * 100)}%`);
+          });
+          if (uploaded.etag) break;
+          throw new Error(lang === 'ar' ? 'تعذر قراءة ETag (تأكد من تفعيل ExposeHeaders: ETag في CORS).' : 'ETag manquant (exposez ETag dans la politique CORS du bucket Neon).');
+        } catch (err) {
+          lastErr = err;
+          if (attempt < 3) await new Promise(r => setTimeout(r, 600 * attempt));
+        }
+      }
+      if (!uploaded || !uploaded.etag) throw lastErr || new Error('Part upload failed');
+      parts.push({ partNumber, etag: uploaded.etag });
+    }
+    onProgress(95, lang === 'ar' ? 'تجميع الفيديو والتحقق...' : 'Assemblage final...');
+    const done = await admApi('/api/admin/media/multipart/complete', {
+      method: 'POST',
+      body: JSON.stringify({
+        mediaId: init.mediaId,
+        storageKey: init.storageKey,
+        uploadId: init.uploadId,
+        kind: init.kind,
+        mimeType: init.mimeType,
+        byteSize: file.size,
+        originalFilename: file.name,
+        parts,
+        entityType: opts.entityType || '',
+        entityId: opts.entityId || '',
+        replaceMediaId: opts.replaceMediaId || ''
+      })
+    });
+    onProgress(100, tr('adm_ml_upload_done'));
+    return done;
+  } catch (err) {
+    admApi('/api/admin/media/multipart/abort', {
+      method: 'POST',
+      body: JSON.stringify({ storageKey: init.storageKey, uploadId: init.uploadId })
+    }).catch(() => {});
+    throw err;
+  }
+}
+
+async function admLoadNeonStorageStatus(bannerEl, textEl, statsEl) {
+  const bEl = bannerEl || $a('admNeonStorageBanner');
+  const tEl = textEl || $a('admNeonStorageText');
+  const sEl = statsEl || $a('admNeonStorageStats');
+  if (!bEl && !sEl) return null;
+  try {
+    const st = await admApi('/api/admin/storage/status');
+    admNeonStorageState = st;
+    if (bEl && tEl) {
+      bEl.classList.remove('ok', 'warn', 'err');
+      if (st.neonStorageConfigured && st.bucketReachable) {
+        bEl.classList.add('ok');
+        tEl.textContent = tr('adm_ml_status_ok');
+      } else if (!st.neonStorageConfigured) {
+        bEl.classList.add('warn');
+        const miss = Array.isArray(st.missingEnvVars) && st.missingEnvVars.length ? st.missingEnvVars.join(', ') : 'AWS_ENDPOINT_URL_S3, NEON_STORAGE_BUCKET, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY';
+        tEl.textContent = `${tr('adm_ml_status_unconf')} ${miss}`;
+      } else {
+        bEl.classList.add('err');
+        tEl.textContent = `${tr('adm_ml_status_unreach')} ${st.bucketError || 'ERROR'}`;
+      }
+    }
+    if (sEl) {
+      sEl.textContent = '';
+      const rows = [
+        [tr('adm_ml_stat_img'), `${st.imagesCount || 0} (${admFmtBytes(st.imagesBytes || 0)})`],
+        [tr('adm_ml_stat_vid'), `${st.videosCount || 0} (${admFmtBytes(st.videosBytes || 0)})`],
+        [tr('adm_ml_stat_att'), `${st.attachmentsCount || 0} (${admFmtBytes(st.attachmentsBytes || 0)})`],
+        [tr('adm_ml_stat_prf'), `${st.proofsCount || 0} (${admFmtBytes(st.proofsBytes || 0)})`],
+        [tr('adm_ml_stat_tot'), admFmtBytes(st.totalBytes || 0)]
+      ];
+      rows.forEach(([l, v]) => {
+        const mini = admEl('div', 'adm-stat-mini');
+        mini.append(admEl('small', '', l), admEl('strong', '', String(v)));
+        sEl.append(mini);
+      });
+    }
+    return st;
+  } catch (err) {
+    if (bEl && tEl) {
+      bEl.classList.remove('ok', 'warn');
+      bEl.classList.add('err');
+      tEl.textContent = err.message || tr('adm_toast_err');
+    }
+    return null;
+  }
+}
+
+function admEnsureMediaLibraryDom() {
+  let ov = $a('admMediaOv');
+  if (ov) return ov;
+  ov = admEl('div', 'adm-ml-ov');
+  ov.id = 'admMediaOv';
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  const dlg = admEl('div', 'adm-ml-dlg');
+  const head = admEl('div', 'adm-ml-head');
+  const hLeft = admEl('div', '');
+  const title = admEl('h3', '', tr('adm_ml_title'));
+  title.id = 'admMlTitle';
+  const sub = admEl('p', '', tr('adm_ml_sub'));
+  sub.id = 'admMlSub';
+  hLeft.append(title, sub);
+  const closeBtn = admEl('button', 'adm-btn adm-btn-sm', tr('adm_ml_close'));
+  closeBtn.type = 'button';
+  closeBtn.id = 'admMlClose';
+  head.append(hLeft, closeBtn);
+
+  const body = admEl('div', 'adm-ml-body');
+  const banner = admEl('div', 'adm-ml-banner warn');
+  banner.id = 'admMlBanner';
+  const bannerTxt = admEl('span', '');
+  bannerTxt.id = 'admMlBannerTxt';
+  banner.append(bannerTxt);
+
+  const replaceBar = admEl('div', 'adm-ml-banner warn');
+  replaceBar.id = 'admMlReplaceBar';
+  replaceBar.style.display = 'none';
+  const replaceTxt = admEl('span', '');
+  replaceTxt.id = 'admMlReplaceTxt';
+  const replaceCancel = admEl('button', 'adm-btn adm-btn-sm', tr('adm_ml_cancel_replace'));
+  replaceCancel.type = 'button';
+  replaceCancel.id = 'admMlReplaceCancel';
+  replaceBar.append(replaceTxt, replaceCancel);
+
+  const drop = admEl('div', 'adm-ml-drop');
+  drop.id = 'admMlDrop';
+  drop.append(admEl('strong', '', tr('adm_ml_drop_title')), admEl('span', '', tr('adm_ml_drop_sub')));
+  const fInp = document.createElement('input');
+  fInp.type = 'file';
+  fInp.id = 'admMlFileInp';
+  fInp.multiple = true;
+  fInp.accept = 'image/png,image/jpeg,image/webp,image/gif,application/pdf,video/mp4,video/webm,video/quicktime';
+  fInp.style.display = 'none';
+  drop.append(fInp);
+
+  const qWrap = admEl('div', 'adm-ml-queue');
+  qWrap.id = 'admMlQueue';
+  const qActs = admEl('div', '');
+  qActs.id = 'admMlQueueActs';
+  qActs.style.cssText = 'display:none;gap:8px;justify-content:flex-end;flex-wrap:wrap';
+  const clearBtn = admEl('button', 'adm-btn adm-btn-sm', tr('adm_ml_clear_queue'));
+  clearBtn.type = 'button';
+  clearBtn.id = 'admMlClearQueue';
+  const upAllBtn = admEl('button', 'adm-btn adm-btn-sm adm-btn-primary', tr('adm_ml_upload_all'));
+  upAllBtn.type = 'button';
+  upAllBtn.id = 'admMlUploadAll';
+  qActs.append(clearBtn, upAllBtn);
+
+  const tb = admEl('div', 'adm-ml-toolbar');
+  const tabs = admEl('div', 'adm-ml-tabs');
+  tabs.id = 'admMlTabs';
+  const rGrp = admEl('div', '');
+  rGrp.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.className = 'adm-inp adm-inp-sm';
+  search.id = 'admMlSearch';
+  search.placeholder = tr('adm_ml_search_ph');
+  search.style.width = '200px';
+  const refBtn = admEl('button', 'adm-btn adm-btn-sm', tr('adm_ml_refresh'));
+  refBtn.type = 'button';
+  refBtn.id = 'admMlRefresh';
+  rGrp.append(search, refBtn);
+  tb.append(tabs, rGrp);
+
+  const grid = admEl('div', 'adm-ml-grid');
+  grid.id = 'admMlGrid';
+
+  body.append(banner, replaceBar, drop, qWrap, qActs, tb, grid);
+  dlg.append(head, body);
+  ov.append(dlg);
+  document.body.append(ov);
+  ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); });
+  closeBtn.onclick = () => ov.classList.remove('open');
+  return ov;
+}
+
+function admOpenMediaLibrary(opts = {}) {
+  const ov = admEnsureMediaLibraryDom();
+  ov.classList.add('open');
+
+  let activeFilter = opts.filter || 'all';
+  let searchQ = '';
+  let queue = [];
+  let replaceTarget = null;
+  const onSelect = typeof opts.onSelect === 'function' ? opts.onSelect : null;
+
+  $a('admMlTitle').textContent = tr('adm_ml_title');
+  $a('admMlSub').textContent = tr('adm_ml_sub');
+  $a('admMlClose').textContent = tr('adm_ml_close');
+  $a('admMlSearch').placeholder = tr('adm_ml_search_ph');
+  $a('admMlRefresh').textContent = tr('adm_ml_refresh');
+  $a('admMlUploadAll').textContent = tr('adm_ml_upload_all');
+  $a('admMlClearQueue').textContent = tr('adm_ml_clear_queue');
+  $a('admMlReplaceCancel').textContent = tr('adm_ml_cancel_replace');
+
+  const drop = $a('admMlDrop');
+  const fInp = $a('admMlFileInp');
+  const qWrap = $a('admMlQueue');
+  const qActs = $a('admMlQueueActs');
+  const tabs = $a('admMlTabs');
+  const grid = $a('admMlGrid');
+  const rBar = $a('admMlReplaceBar');
+  const rTxt = $a('admMlReplaceTxt');
+
+  const setReplaceTarget = item => {
+    replaceTarget = item || null;
+    if (replaceTarget) {
+      rTxt.textContent = `${tr('adm_ml_replacing')} "${replaceTarget.originalFilename || replaceTarget.id}"`;
+      rBar.style.display = 'flex';
+      fInp.multiple = false;
+      fInp.click();
+    } else {
+      rBar.style.display = 'none';
+      fInp.multiple = true;
+    }
+  };
+  $a('admMlReplaceCancel').onclick = () => setReplaceTarget(null);
+
+  const renderQueue = () => {
+    qWrap.textContent = '';
+    qActs.style.display = queue.length ? 'flex' : 'none';
+    queue.forEach((entry, idx) => {
+      const row = admEl('div', 'adm-ml-qitem');
+      const thumb = admEl('div', 'adm-ml-qthumb');
+      if (entry.previewUrl && entry.kind === 'cover') {
+        const im = document.createElement('img');
+        im.src = entry.previewUrl;
+        im.alt = '';
+        thumb.append(im);
+      } else {
+        thumb.textContent = entry.kind === 'video' ? 'VID' : entry.kind === 'attachment' ? 'PDF' : 'IMG';
+      }
+      const meta = admEl('div', 'adm-ml-qmeta');
+      meta.append(admEl('div', 'adm-ml-qname', entry.file.name));
+      const subTxt = entry.error
+        ? entry.error
+        : `${admFmtBytes(entry.file.size)}${entry.statusText ? ' · ' + entry.statusText : ''}`;
+      const subEl = admEl('div', 'adm-ml-qsub', subTxt);
+      if (entry.error) subEl.style.color = '#DC2626';
+      const p = admEl('div', 'adm-ml-prog');
+      const pf = admEl('div', `adm-ml-prog-fill${entry.done ? ' done' : entry.error ? ' err' : ''}`);
+      pf.style.width = `${entry.progress || 0}%`;
+      p.append(pf);
+      meta.append(subEl, p);
+      const act = admEl('div', '');
+      act.style.cssText = 'display:flex;gap:5px';
+      if (entry.error && !entry.uploading) {
+        const retry = admEl('button', 'adm-btn adm-btn-sm', tr('adm_ml_retry'));
+        retry.type = 'button';
+        retry.onclick = () => runOne(entry);
+        act.append(retry);
+      }
+      if (!entry.uploading) {
+        const rm = admEl('button', 'adm-btn adm-btn-sm', '×');
+        rm.type = 'button';
+        rm.onclick = () => {
+          if (entry.previewUrl) URL.revokeObjectURL(entry.previewUrl);
+          queue.splice(idx, 1);
+          renderQueue();
+        };
+        act.append(rm);
+      }
+      row.append(thumb, meta, act);
+      qWrap.append(row);
+    });
+  };
+
+  const addFiles = fileList => {
+    const arr = Array.from(fileList || []);
+    if (!arr.length) return;
+    arr.forEach(rawFile => {
+      const kind = replaceTarget ? replaceTarget.kind : admDetectMediaKind(rawFile);
+      const previewUrl = kind === 'cover' ? URL.createObjectURL(rawFile) : '';
+      queue.push({ file: rawFile, kind, previewUrl, progress: 0, statusText: '', error: '', uploading: false, done: false });
+    });
+    renderQueue();
+  };
+
+  const runOne = async entry => {
+    if (entry.uploading || entry.done) return;
+    entry.uploading = true;
+    entry.error = '';
+    entry.progress = 3;
+    entry.statusText = entry.kind === 'cover' ? 'WebP...' : '...';
+    renderQueue();
+    try {
+      const toSend = (entry.kind === 'cover' || entry.kind === 'thumbnail')
+        ? await admCompressImageToWebP(entry.file, 1600, 0.84)
+        : entry.file;
+      await admUploadFileToNeon(toSend, {
+        kind: entry.kind,
+        entityType: opts.entityType || '',
+        entityId: opts.entityId || '',
+        replaceMediaId: replaceTarget?.id || '',
+        onProgress: (pct, msg) => {
+          entry.progress = Math.max(3, Math.min(100, Math.round(pct)));
+          entry.statusText = msg || `${entry.progress}%`;
+          renderQueue();
+        }
+      });
+      entry.done = true;
+      entry.progress = 100;
+      entry.statusText = tr('adm_ml_upload_done');
+      if (replaceTarget) setReplaceTarget(null);
+      await loadItems();
+    } catch (err) {
+      entry.error = err.message || tr('adm_toast_err');
+    } finally {
+      entry.uploading = false;
+      renderQueue();
+    }
+  };
+
+  $a('admMlUploadAll').onclick = async () => {
+    const btn = $a('admMlUploadAll');
+    btn.disabled = true;
+    for (const entry of queue) {
+      if (!entry.done) await runOne(entry);
+    }
+    btn.disabled = false;
+  };
+  $a('admMlClearQueue').onclick = () => {
+    queue.forEach(e => { if (e.previewUrl) URL.revokeObjectURL(e.previewUrl); });
+    queue = [];
+    renderQueue();
+  };
+
+  drop.onclick = e => { if (e.target !== fInp) fInp.click(); };
+  fInp.onchange = () => { addFiles(fInp.files); fInp.value = ''; };
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('drag'); };
+  drop.ondragleave = () => drop.classList.remove('drag');
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('drag'); addFiles(e.dataTransfer?.files); };
+
+  const renderTabs = () => {
+    tabs.textContent = '';
+    const defs = [
+      ['all', tr('adm_ml_tab_all')],
+      ['image', tr('adm_ml_tab_img')],
+      ['video', tr('adm_ml_tab_vid')],
+      ['attachment', tr('adm_ml_tab_att')]
+    ];
+    defs.forEach(([k, label]) => {
+      const b = admEl('button', `adm-ml-tab${activeFilter === k ? ' on' : ''}`, label);
+      b.type = 'button';
+      b.onclick = () => { activeFilter = k; renderTabs(); loadItems(); };
+      tabs.append(b);
+    });
+  };
+
+  const loadItems = async () => {
+    grid.textContent = '';
+    const loading = admEl('p', '', tr('adm_ml_loading'));
+    loading.style.cssText = 'grid-column:1/-1;text-align:center;color:#64748B;padding:24px';
+    grid.append(loading);
+    try {
+      const params = new URLSearchParams();
+      if (activeFilter && activeFilter !== 'all') params.set('kind', activeFilter);
+      if (searchQ.trim()) params.set('q', searchQ.trim());
+      params.set('limit', '120');
+      const res = await admApi(`/api/admin/media?${params.toString()}`);
+      const items = Array.isArray(res?.items) ? res.items : [];
+      grid.textContent = '';
+      if (!items.length) {
+        const emp = admEl('p', '', tr('adm_ml_empty'));
+        emp.style.cssText = 'grid-column:1/-1;text-align:center;color:#64748B;padding:28px';
+        grid.append(emp);
+        return;
+      }
+      items.forEach(item => {
+        const card = admEl('div', 'adm-ml-card');
+        const prev = admEl('div', 'adm-ml-preview');
+        const isImg = item.kind === 'cover' || item.kind === 'thumbnail' || String(item.mimeType || '').startsWith('image/');
+        if (isImg && item.url) {
+          const im = document.createElement('img');
+          im.src = item.url;
+          im.alt = item.originalFilename || '';
+          im.loading = 'lazy';
+          im.decoding = 'async';
+          im.onerror = () => { im.replaceWith(admEl('span', '', 'IMG')); };
+          prev.append(im);
+        } else {
+          prev.textContent = item.kind === 'video' ? 'VIDEO' : item.kind === 'attachment' ? 'PDF / DOC' : 'FILE';
+        }
+        prev.append(admEl('span', 'adm-ml-kind', item.kind === 'cover' || item.kind === 'thumbnail' ? 'IMG' : item.kind));
+
+        const cbody = admEl('div', 'adm-ml-cbody');
+        cbody.append(admEl('div', 'adm-ml-cname', item.titleFr || item.originalFilename || item.id));
+        cbody.append(admEl('div', 'adm-ml-cmeta', `${admFmtBytes(item.byteSize || 0)} · ${item.driver === 's3' ? 'Neon' : 'Local'}`));
+
+        const acts = admEl('div', 'adm-ml-cacts');
+        if (onSelect) {
+          const useBtn = admEl('button', 'adm-btn adm-btn-sm adm-btn-primary', tr('adm_ml_use'));
+          useBtn.type = 'button';
+          useBtn.onclick = () => { onSelect(item); ov.classList.remove('open'); };
+          acts.append(useBtn);
+        }
+        const cpBtn = admEl('button', 'adm-btn adm-btn-sm', tr('adm_ml_copy'));
+        cpBtn.type = 'button';
+        cpBtn.onclick = () => {
+          navigator.clipboard?.writeText(item.url || '').then(() => admToast(tr('adm_ml_copied'), 'success')).catch(() => {});
+        };
+        const repBtn = admEl('button', 'adm-btn adm-btn-sm', tr('adm_ml_replace'));
+        repBtn.type = 'button';
+        repBtn.onclick = () => setReplaceTarget(item);
+        const delBtn = admEl('button', 'adm-btn adm-btn-sm adm-btn-danger', tr('adm_ml_delete'));
+        delBtn.type = 'button';
+        delBtn.onclick = () => {
+          admOpenModal({
+            title: tr('adm_ml_delete'),
+            text: tr('adm_ml_confirm_del'),
+            buttons: [
+              { label: tr('adm_cancel') },
+              {
+                label: tr('adm_delete'), cls: 'adm-btn-danger-solid',
+                onClick: async () => {
+                  try {
+                    await admApi(`/api/admin/media/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+                    admToast(tr('adm_toast_deleted'), 'success');
+                    await loadItems();
+                    admLoadNeonStorageStatus($a('admMlBanner'), $a('admMlBannerTxt'), null);
+                  } catch (err) {
+                    admToast(err.message || tr('adm_toast_err'), 'error');
+                  }
+                }
+              }
+            ]
+          });
+        };
+        acts.append(cpBtn, repBtn, delBtn);
+        cbody.append(acts);
+        card.append(prev, cbody);
+        grid.append(card);
+      });
+    } catch (err) {
+      grid.textContent = '';
+      const ep = admEl('p', '', err.message || tr('adm_toast_err'));
+      ep.style.cssText = 'grid-column:1/-1;text-align:center;color:#DC2626;padding:24px';
+      grid.append(ep);
+    }
+  };
+
+  let sTimer = null;
+  $a('admMlSearch').oninput = e => {
+    clearTimeout(sTimer);
+    sTimer = setTimeout(() => { searchQ = e.target.value || ''; loadItems(); }, 220);
+  };
+  $a('admMlRefresh').onclick = () => {
+    admLoadNeonStorageStatus($a('admMlBanner'), $a('admMlBannerTxt'), null);
+    loadItems();
+  };
+
+  renderTabs();
+  admLoadNeonStorageStatus($a('admMlBanner'), $a('admMlBannerTxt'), null);
+  loadItems();
+}
+
+$a('admFmMediaBtn')?.addEventListener('click', () => admOpenMediaLibrary({ filter: 'all', entityType: 'formation' }));
+$a('admCrsMediaBtn')?.addEventListener('click', () => admOpenMediaLibrary({ filter: 'all', entityType: 'course' }));
+$a('admNeonStorageOpenBtn')?.addEventListener('click', () => admOpenMediaLibrary({ filter: 'all' }));
+$a('admNeonStorageRefreshBtn')?.addEventListener('click', () => admLoadNeonStorageStatus());
+
+/* ============================================================================
+   ROCHD PRO — GLOBAL MOTION DESIGN ENGINE
+   Scroll progress • Scroll-spy nav • Staggered reveals • Parallax • Magnet CTAs
+   ============================================================================ */
+(function initRochdMotion() {
+  const isReduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* 1. GPU Scroll Progress Bar & Parallax */
+  const progEl = document.getElementById('rpScrollProgress');
+  const parallaxEls = Array.from(document.querySelectorAll('[data-rp-parallax]'));
+  let rafScroll = 0;
+
+  function updateScrollEffects() {
+    rafScroll = 0;
+    const doc = document.documentElement;
+    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    if (progEl) {
+      const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      progEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
+    if (!isReduced && parallaxEls.length && window.innerWidth >= 768 && !document.body.classList.contains('adm-mode')) {
+      const vh = window.innerHeight;
+      parallaxEls.forEach(el => {
+        const amp = parseFloat(el.dataset.rpParallax || '16') || 16;
+        const rect = (el.parentElement || el).getBoundingClientRect();
+        if (rect.bottom < -120 || rect.top > vh + 120) return;
+        const norm = ((rect.top + rect.height / 2) - vh / 2) / Math.max(1, vh);
+        const y = Math.max(-amp, Math.min(amp, norm * -amp * 1.15));
+        el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(1.04)`;
+      });
+    }
+  }
+  window.addEventListener('scroll', () => {
+    if (!rafScroll) rafScroll = requestAnimationFrame(updateScrollEffects);
+  }, { passive: true });
+  window.addEventListener('resize', () => {
+    if (!rafScroll) rafScroll = requestAnimationFrame(updateScrollEffects);
+  }, { passive: true });
+  updateScrollEffects();
+
+  /* 2. Active Section Scroll-Spy Indicator in Top Nav */
+  const spyLinks = Array.from(document.querySelectorAll('.links a[href^="#"]:not([href^="#/"])'));
+  const spySections = spyLinks
+    .map(a => ({ a, sec: document.querySelector(a.getAttribute('href')) }))
+    .filter(x => x.sec);
+  if ('IntersectionObserver' in window && spySections.length) {
+    const spyIo = new IntersectionObserver(entries => {
+      const visible = entries
+        .filter(e => e.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      const id = '#' + visible.target.id;
+      spyLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === id));
+    }, { rootMargin: '-28% 0px -56% 0px', threshold: [0.05, 0.25, 0.5] });
+    spySections.forEach(x => spyIo.observe(x.sec));
+  }
+
+  /* 3. Multi-Variant Reveal & Stagger Observer */
+  const revealSelector = '.sr-in,.sr-mask,.sr-scale,.sr-side,.sr-img,.rp-stagger-item';
+  let revIo = null;
+  if ('IntersectionObserver' in window && !isReduced) {
+    revIo = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.classList.add('visible');
+          revIo.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+  }
+
+  const staggerContainers = ['#coursesGrid', '#vTrack', '#methSteps', '#galleryGrid', '#partnersGrid'];
+  function applyStaggerAndObserve(root = document) {
+    staggerContainers.forEach(sel => {
+      const box = document.querySelector(sel);
+      if (!box) return;
+      Array.from(box.children).forEach((child, idx) => {
+        if (child.classList.contains('rp-skeleton-card')) return;
+        if (!child.classList.contains('rp-stagger-item')) {
+          child.classList.add('rp-stagger-item');
+          child.style.setProperty('--rp-d', `${Math.min(idx * 55, 420)}ms`);
+        }
+      });
+    });
+
+    const targets = root.querySelectorAll ? root.querySelectorAll(revealSelector) : [];
+    targets.forEach(el => {
+      if (el.classList.contains('visible')) return;
+      if (!revIo) {
+        el.classList.add('visible');
+      } else {
+        const r = el.getBoundingClientRect();
+        if (r.top < window.innerHeight * 0.96 && r.bottom > 0) {
+          requestAnimationFrame(() => el.classList.add('visible'));
+        } else {
+          revIo.observe(el);
+        }
+      }
+    });
+  }
+  window.rpObserveReveals = applyStaggerAndObserve;
+
+  /* Auto-observe dynamic renders (courses, shorts, gallery, partners, filter changes) */
+  if ('MutationObserver' in window) {
+    const mo = new MutationObserver(() => {
+      if (mo._t) cancelAnimationFrame(mo._t);
+      mo._t = requestAnimationFrame(() => applyStaggerAndObserve(document));
+    });
+    staggerContainers.forEach(sel => {
+      const el = document.querySelector(sel);
+      if (el) mo.observe(el, { childList: true });
+    });
+  }
+
+  /* 4. Gentle Magnetic Pull on Primary CTAs (Desktop Fine Pointer Only) */
+  if (finePointer && !isReduced) {
+    document.querySelectorAll('.btn-primary, .hero-mode-btn, .nav .btn').forEach(btn => {
+      btn.classList.add('rp-mag');
+      btn.addEventListener('pointermove', e => {
+        const r = btn.getBoundingClientRect();
+        const dx = ((e.clientX - (r.left + r.width / 2)) / Math.max(1, r.width)) * 8;
+        const dy = ((e.clientY - (r.top + r.height / 2)) / Math.max(1, r.height)) * 6;
+        btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      }, { passive: true });
+      btn.addEventListener('pointerleave', () => {
+        btn.style.transform = '';
+      });
+    });
+  }
+
+  /* 5. Re-run reveals when language/route changes */
+  window.addEventListener('hashchange', () => {
+    setTimeout(() => { applyStaggerAndObserve(document); updateScrollEffects(); }, 80);
+  });
+
+  applyStaggerAndObserve(document);
+})();
 
 /* Initial Render */
 renderCourseFilters();

@@ -1,4 +1,21 @@
 import bcrypt from 'bcryptjs';
+import {
+  buildNeonObjectKey,
+  isValidStorageKey,
+  neonAbortMultipartUpload,
+  neonCompleteMultipartUpload,
+  neonCreateMultipartUpload,
+  neonDeleteObject,
+  neonHeadObject,
+  neonPresignUploadPartUrl,
+  neonProbeBucket,
+  neonPutObject,
+  presignNeonGetUrl,
+  presignNeonPutUrl,
+  resolveNeonStorageConfig,
+  sanitizeUploadFilename,
+  validateUploadMeta
+} from '../../shared/neonStorage';
 import { createDb, probeDatabase, withTransaction } from '../_shared/db';
 import type { CFContext, CFEnv, DbExecutor } from '../_shared/types';
 import {
@@ -1402,10 +1419,46 @@ export async function onRequest(context: CFContext): Promise<Response> {
       }
 
       if (method === 'POST' && path === '/api/admin/formations/upload-image') {
-        return json({
-          error: 'Le téléversement binaire local n\'est pas pris en charge sur Cloudflare Pages. Utilisez une URL d\'image HTTPS ou configurez un stockage objet (R2/S3).',
-          code: 'LOCAL_STORAGE_UNAVAILABLE'
-        }, 501);
+        const storageCfg = resolveNeonStorageConfig(env);
+        if (!storageCfg.configured) {
+          return json({
+            error: 'Neon Object Storage غير مهيأ على Cloudflare Pages. أضف المتغيرات: AWS_ENDPOINT_URL_S3, AWS_REGION, NEON_STORAGE_BUCKET, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY ثم أعد النشر.',
+            code: 'NEON_STORAGE_UNCONFIGURED',
+            missingEnvVars: [
+              !storageCfg.endpoint ? 'AWS_ENDPOINT_URL_S3' : '',
+              !storageCfg.bucket ? 'NEON_STORAGE_BUCKET' : '',
+              !storageCfg.accessKeyId ? 'AWS_ACCESS_KEY_ID' : '',
+              !storageCfg.secretAccessKey ? 'AWS_SECRET_ACCESS_KEY' : ''
+            ].filter(Boolean)
+          }, 503);
+        }
+        const bodyRes = await parseBody(12 * 1024 * 1024);
+        if (!bodyRes.ok) return bodyRes.response;
+        const dataUrl = bodyRes.data.dataUrl || bodyRes.data.image;
+        if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+          return json({ error: 'Format d\'image base64 requis (PNG, JPG, WEBP, AVIF ou GIF)' }, 400);
+        }
+        const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp|avif|gif);base64,(.+)$/i);
+        if (!match) return json({ error: 'Format d\'image non autorisé' }, 400);
+        const rawExt = match[1].toLowerCase();
+        const ext = rawExt === 'jpeg' ? 'jpg' : rawExt;
+        const mimeType = `image/${rawExt === 'jpg' ? 'jpeg' : rawExt}`;
+        const buf = Buffer.from(match[2], 'base64');
+        if (!buf.length || buf.length > 8 * 1024 * 1024) {
+          return json({ error: 'Taille d\'image invalide (max 8 Mo)' }, 400);
+        }
+        const mediaId = randomId();
+        const storageKey = buildNeonObjectKey('cover', mediaId, `.${ext}`);
+        const up = await neonPutObject(storageCfg, storageKey, buf, mimeType, 'public, max-age=31536000, immutable');
+        if (!up.ok) return json({ error: `Échec de l'envoi vers Neon Object Storage (HTTP ${up.status})` }, 502);
+        const accessUrl = `/api/media/asset/${mediaId}`;
+        await db.query(
+          `INSERT INTO media_assets (id, kind, driver, storage_key, original_filename, mime_type, byte_size, is_public, public_url, created_by, entity_type)
+           VALUES ($1,'cover','s3',$2,$3,$4,$5,TRUE,$6,$7,'formation')`,
+          [mediaId, storageKey, `formation_${mediaId.slice(0, 8)}.${ext}`, mimeType, buf.length, accessUrl, auth.username]
+        );
+        await logAdminActivity(db, auth.username, 'upload_formation_image', 'formation', mediaId, `Uploaded to Neon Object Storage: ${storageKey}`);
+        return json({ success: true, mediaId, url: accessUrl, driver: 's3' });
       }
 
       if (method === 'POST' && path === '/api/admin/formations/reorder') {
@@ -1718,24 +1771,393 @@ export async function onRequest(context: CFContext): Promise<Response> {
       }
 
       if (method === 'GET' && path === '/api/admin/storage/status') {
+        const storageCfg = resolveNeonStorageConfig(env);
+        const [imgStat, vidStat, attStat, prfStat, probe] = await Promise.all([
+          db.query(`SELECT COUNT(*)::int AS cnt, COALESCE(SUM(byte_size), 0)::bigint AS bytes FROM media_assets WHERE kind IN ('cover','thumbnail')`),
+          db.query(`SELECT COUNT(*)::int AS cnt, COALESCE(SUM(byte_size), 0)::bigint AS bytes FROM media_assets WHERE kind = 'video'`),
+          db.query(`SELECT COUNT(*)::int AS cnt, COALESCE(SUM(byte_size), 0)::bigint AS bytes FROM media_assets WHERE kind = 'attachment'`),
+          db.query(`SELECT COUNT(*)::int AS cnt, COALESCE(SUM(byte_size), 0)::bigint AS bytes FROM media_assets WHERE kind = 'proof'`),
+          storageCfg.configured ? neonProbeBucket(storageCfg) : Promise.resolve({ reachable: false, status: 0, errorCode: 'MISSING_NEON_STORAGE_CONFIG' })
+        ]);
+        const missingEnvVars = [
+          !storageCfg.endpoint ? 'AWS_ENDPOINT_URL_S3' : '',
+          !storageCfg.bucket ? 'NEON_STORAGE_BUCKET' : '',
+          !storageCfg.accessKeyId ? 'AWS_ACCESS_KEY_ID' : '',
+          !storageCfg.secretAccessKey ? 'AWS_SECRET_ACCESS_KEY' : ''
+        ].filter(Boolean);
         return json({
-          provider: isS3Configured(env) ? 's3' : 'none',
-          s3Configured: isS3Configured(env),
+          provider: storageCfg.configured ? 'neon_object_storage' : 'unconfigured',
+          driver: storageCfg.configured ? 's3' : 'none',
+          neonStorageConfigured: storageCfg.configured,
+          s3Configured: storageCfg.configured,
+          bucketReachable: probe.reachable,
+          bucketError: probe.errorCode,
+          missingEnvVars,
           localDiskAvailable: false,
-          runtime: 'cloudflare-pages'
+          runtime: 'cloudflare-pages',
+          imagesCount: imgStat.rows[0].cnt,
+          imagesBytes: Number(imgStat.rows[0].bytes),
+          videosCount: vidStat.rows[0].cnt,
+          videosBytes: Number(vidStat.rows[0].bytes),
+          attachmentsCount: attStat.rows[0].cnt,
+          attachmentsBytes: Number(attStat.rows[0].bytes),
+          proofsCount: prfStat.rows[0].cnt,
+          proofsBytes: Number(prfStat.rows[0].bytes),
+          totalBytes: Number(imgStat.rows[0].bytes) + Number(vidStat.rows[0].bytes) + Number(attStat.rows[0].bytes) + Number(prfStat.rows[0].bytes)
         });
+      }
+
+      /* Media Library: List, Presign, Complete, Multipart, Patch, Delete */
+      const mapMediaRow = (m: Record<string, any>) => ({
+        id: m.id,
+        kind: m.kind,
+        driver: m.driver,
+        storageKey: m.storage_key,
+        originalFilename: m.original_filename || '',
+        mimeType: m.mime_type || 'application/octet-stream',
+        byteSize: Number(m.byte_size || 0),
+        isPublic: Boolean(m.is_public),
+        accessUrl: m.public_url && /^(\/|https?:\/\/)/.test(String(m.public_url)) ? String(m.public_url) : `/api/media/asset/${m.id}`,
+        entityType: m.entity_type || '',
+        entityId: m.entity_id || '',
+        titleFr: m.title_fr || '',
+        titleAr: m.title_ar || '',
+        createdBy: m.created_by || '',
+        replacedById: m.replaced_by_id || null,
+        createdAt: m.created_at instanceof Date ? m.created_at.toISOString() : String(m.created_at || ''),
+        updatedAt: m.updated_at instanceof Date ? m.updated_at.toISOString() : (m.updated_at ? String(m.updated_at) : '')
+      });
+
+      if (method === 'GET' && path === '/api/admin/media') {
+        const kind = str(url.searchParams.get('kind'), 30);
+        const entityType = str(url.searchParams.get('entityType'), 40);
+        const q = str(url.searchParams.get('q'), 120).toLowerCase();
+        const limit = Math.max(1, Math.min(200, Number(url.searchParams.get('limit') || 100) || 100));
+        const conds: string[] = [];
+        const params: unknown[] = [];
+        if (kind === 'image') conds.push(`kind IN ('cover','thumbnail')`);
+        else if (['cover', 'thumbnail', 'attachment', 'video', 'proof'].includes(kind)) {
+          params.push(kind);
+          conds.push(`kind = $${params.length}`);
+        }
+        if (entityType) {
+          params.push(entityType);
+          conds.push(`entity_type = $${params.length}`);
+        }
+        if (q) {
+          params.push(`%${q}%`);
+          conds.push(`(LOWER(original_filename) LIKE $${params.length} OR LOWER(COALESCE(title_fr,'')) LIKE $${params.length} OR LOWER(COALESCE(title_ar,'')) LIKE $${params.length})`);
+        }
+        params.push(limit);
+        const where = conds.length ? `WHERE ${conds.join(' AND ')}` : '';
+        const r = await db.query(`SELECT * FROM media_assets ${where} ORDER BY created_at DESC LIMIT $${params.length}`, params);
+        return json({ success: true, items: r.rows.map(mapMediaRow) });
+      }
+
+      if (method === 'POST' && path === '/api/admin/media/presign') {
+        const storageCfg = resolveNeonStorageConfig(env);
+        if (!storageCfg.configured) {
+          return json({
+            error: 'Neon Object Storage is not configured',
+            code: 'NEON_STORAGE_UNCONFIGURED',
+            missingEnvVars: [
+              !storageCfg.endpoint ? 'AWS_ENDPOINT_URL_S3' : '',
+              !storageCfg.bucket ? 'NEON_STORAGE_BUCKET' : '',
+              !storageCfg.accessKeyId ? 'AWS_ACCESS_KEY_ID' : '',
+              !storageCfg.secretAccessKey ? 'AWS_SECRET_ACCESS_KEY' : ''
+            ].filter(Boolean)
+          }, 503);
+        }
+        const bodyRes = await parseBody();
+        if (!bodyRes.ok) return bodyRes.response;
+        const b = bodyRes.data;
+        const check = validateUploadMeta(str(b.kind, 30), str(b.mimeType, 120), Number(b.byteSize || 0));
+        if (!check.ok) return json({ error: check.error }, 400);
+        const mediaId = randomId();
+        const storageKey = buildNeonObjectKey(check.kind, mediaId, check.ext);
+        const uploadUrl = presignNeonPutUrl(storageCfg, storageKey, 900);
+        return json({
+          ok: true, mediaId, kind: check.kind, mimeType: check.mime, storageKey, uploadUrl,
+          accessUrl: `/api/media/asset/${mediaId}`, expiresIn: 900, method: 'PUT',
+          requiredHeaders: { 'Content-Type': check.mime }
+        });
+      }
+
+      if (method === 'POST' && path === '/api/admin/media/complete') {
+        const storageCfg = resolveNeonStorageConfig(env);
+        if (!storageCfg.configured) return json({ error: 'Neon Object Storage is not configured', code: 'NEON_STORAGE_UNCONFIGURED' }, 503);
+        const bodyRes = await parseBody();
+        if (!bodyRes.ok) return bodyRes.response;
+        const b = bodyRes.data;
+        const mediaId = str(b.mediaId, 80);
+        const storageKey = str(b.storageKey, 500);
+        const replaceMediaId = str(b.replaceMediaId, 80);
+        const check = validateUploadMeta(str(b.kind, 30), str(b.mimeType, 120), Number(b.byteSize || 0));
+        if (!UUID_RE.test(mediaId) || !isValidStorageKey(storageKey) || !check.ok) {
+          return json({ error: check.ok ? 'Invalid media identifier or key' : check.error }, 400);
+        }
+        const head = await neonHeadObject(storageCfg, storageKey);
+        if (!head.exists) return json({ error: 'Uploaded file was not found in Neon Object Storage. Please retry.' }, 400);
+        const isPublic = b.isPublic !== undefined ? Boolean(b.isPublic) : (check.kind === 'cover' || check.kind === 'thumbnail');
+        const accessUrl = `/api/media/asset/${mediaId}`;
+        const originalFilename = sanitizeUploadFilename(b.originalFilename || 'file');
+        const realSize = head.contentLength > 0 ? head.contentLength : Number(b.byteSize || 0);
+        const ins = await db.query(
+          `INSERT INTO media_assets (
+            id, kind, driver, storage_key, original_filename, mime_type, byte_size,
+            is_public, public_url, created_by, entity_type, entity_id, title_fr, title_ar
+          ) VALUES ($1,$2,'s3',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
+          [mediaId, check.kind, storageKey, originalFilename, check.mime, realSize, isPublic, accessUrl, auth.username, str(b.entityType, 40), str(b.entityId, 120), str(b.titleFr, 240), str(b.titleAr, 240)]
+        );
+        if (replaceMediaId && UUID_RE.test(replaceMediaId) && replaceMediaId !== mediaId) {
+          const oldRes = await db.query(`SELECT * FROM media_assets WHERE id = $1`, [replaceMediaId]);
+          if (oldRes.rows.length) {
+            const old = oldRes.rows[0];
+            const oldUrl = `/api/media/asset/${old.id}`;
+            await db.query(`UPDATE formations SET img = $1, updated_at = NOW() WHERE img = $2`, [accessUrl, oldUrl]);
+            await db.query(`UPDATE courses SET cover_url = $1, updated_at = NOW() WHERE cover_url = $2`, [accessUrl, oldUrl]);
+            await db.query(`UPDATE course_lessons SET video_url = $1 WHERE video_url = $2`, [accessUrl, oldUrl]);
+            await db.query(`UPDATE lesson_video_parts SET media_id = $1, updated_at = NOW() WHERE media_id = $2`, [mediaId, old.id]);
+            await db.query(`UPDATE media_assets SET replaced_by_id = $1, updated_at = NOW() WHERE id = $2`, [mediaId, old.id]);
+            if (old.driver === 's3') await neonDeleteObject(storageCfg, old.storage_key);
+            await db.query(`DELETE FROM media_assets WHERE id = $1`, [old.id]);
+            await logAdminActivity(db, auth.username, 'replace_media', 'media_asset', mediaId, `Replaced ${old.original_filename}`);
+          }
+        } else {
+          await logAdminActivity(db, auth.username, 'upload_media', 'media_asset', mediaId, originalFilename);
+        }
+        return json({ success: true, item: mapMediaRow(ins.rows[0]), url: accessUrl, mediaId }, 201);
+      }
+
+      if (method === 'POST' && path === '/api/admin/media/multipart/init') {
+        const storageCfg = resolveNeonStorageConfig(env);
+        if (!storageCfg.configured) return json({ error: 'Neon Object Storage is not configured', code: 'NEON_STORAGE_UNCONFIGURED' }, 503);
+        const bodyRes = await parseBody();
+        if (!bodyRes.ok) return bodyRes.response;
+        const b = bodyRes.data;
+        const check = validateUploadMeta(str(b.kind, 30), str(b.mimeType, 120), Number(b.byteSize || 0));
+        if (!check.ok) return json({ error: check.error }, 400);
+        const mediaId = randomId();
+        const storageKey = buildNeonObjectKey(check.kind, mediaId, check.ext);
+        const init = await neonCreateMultipartUpload(storageCfg, storageKey, check.mime);
+        if (!init.ok) return json({ error: init.error }, 502);
+        const chunkSize = Math.max(5 * 1024 * 1024, Math.min(20 * 1024 * 1024, Number(b.chunkSize || 5 * 1024 * 1024)));
+        return json({
+          ok: true, mediaId, storageKey, uploadId: init.uploadId, kind: check.kind, mimeType: check.mime,
+          chunkSize, totalParts: Math.ceil(Number(b.byteSize) / chunkSize)
+        }, 201);
+      }
+
+      if (method === 'POST' && path === '/api/admin/media/multipart/sign-part') {
+        const storageCfg = resolveNeonStorageConfig(env);
+        if (!storageCfg.configured) return json({ error: 'Neon Object Storage is not configured', code: 'NEON_STORAGE_UNCONFIGURED' }, 503);
+        const bodyRes = await parseBody();
+        if (!bodyRes.ok) return bodyRes.response;
+        const storageKey = str(bodyRes.data.storageKey, 500);
+        const uploadId = str(bodyRes.data.uploadId, 300);
+        const partNumber = Math.floor(Number(bodyRes.data.partNumber || 0));
+        if (!isValidStorageKey(storageKey) || !uploadId || partNumber < 1 || partNumber > 10000) {
+          return json({ error: 'Invalid multipart parameters' }, 400);
+        }
+        return json({ ok: true, partNumber, uploadUrl: neonPresignUploadPartUrl(storageCfg, storageKey, uploadId, partNumber, 3600) });
+      }
+
+      if (method === 'POST' && path === '/api/admin/media/multipart/complete') {
+        const storageCfg = resolveNeonStorageConfig(env);
+        if (!storageCfg.configured) return json({ error: 'Neon Object Storage is not configured', code: 'NEON_STORAGE_UNCONFIGURED' }, 503);
+        const bodyRes = await parseBody();
+        if (!bodyRes.ok) return bodyRes.response;
+        const b = bodyRes.data;
+        const mediaId = str(b.mediaId, 80);
+        const storageKey = str(b.storageKey, 500);
+        const uploadId = str(b.uploadId, 300);
+        const replaceMediaId = str(b.replaceMediaId, 80);
+        const parts = Array.isArray(b.parts)
+          ? b.parts.map((p: any) => ({ partNumber: Math.floor(Number(p?.partNumber || 0)), etag: str(p?.etag, 120) })).filter((p: any) => p.partNumber >= 1 && p.etag)
+          : [];
+        const check = validateUploadMeta(str(b.kind, 30), str(b.mimeType, 120), Number(b.byteSize || 0));
+        if (!UUID_RE.test(mediaId) || !isValidStorageKey(storageKey) || !uploadId || !parts.length || !check.ok) {
+          return json({ error: 'Invalid multipart completion payload' }, 400);
+        }
+        const comp = await neonCompleteMultipartUpload(storageCfg, storageKey, uploadId, parts);
+        if (!comp.ok) return json({ error: `Failed to assemble multipart upload (HTTP ${comp.status})` }, 502);
+        const head = await neonHeadObject(storageCfg, storageKey);
+        if (!head.exists) return json({ error: 'Assembled object missing from Neon Object Storage' }, 502);
+        const isPublic = b.isPublic !== undefined ? Boolean(b.isPublic) : (check.kind === 'cover' || check.kind === 'thumbnail');
+        const accessUrl = `/api/media/asset/${mediaId}`;
+        const originalFilename = sanitizeUploadFilename(b.originalFilename || 'video.mp4');
+        const ins = await db.query(
+          `INSERT INTO media_assets (
+            id, kind, driver, storage_key, original_filename, mime_type, byte_size,
+            is_public, public_url, created_by, entity_type, entity_id, title_fr, title_ar
+          ) VALUES ($1,$2,'s3',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
+          [mediaId, check.kind, storageKey, originalFilename, check.mime, head.contentLength || Number(b.byteSize), isPublic, accessUrl, auth.username, str(b.entityType, 40), str(b.entityId, 120), str(b.titleFr, 240), str(b.titleAr, 240)]
+        );
+        if (replaceMediaId && UUID_RE.test(replaceMediaId) && replaceMediaId !== mediaId) {
+          const oldRes = await db.query(`SELECT * FROM media_assets WHERE id = $1`, [replaceMediaId]);
+          if (oldRes.rows.length) {
+            const old = oldRes.rows[0];
+            const oldUrl = `/api/media/asset/${old.id}`;
+            await db.query(`UPDATE formations SET img = $1, updated_at = NOW() WHERE img = $2`, [accessUrl, oldUrl]);
+            await db.query(`UPDATE courses SET cover_url = $1, updated_at = NOW() WHERE cover_url = $2`, [accessUrl, oldUrl]);
+            await db.query(`UPDATE course_lessons SET video_url = $1 WHERE video_url = $2`, [accessUrl, oldUrl]);
+            await db.query(`UPDATE lesson_video_parts SET media_id = $1, updated_at = NOW() WHERE media_id = $2`, [mediaId, old.id]);
+            await db.query(`UPDATE media_assets SET replaced_by_id = $1, updated_at = NOW() WHERE id = $2`, [mediaId, old.id]);
+            if (old.driver === 's3') await neonDeleteObject(storageCfg, old.storage_key);
+            await db.query(`DELETE FROM media_assets WHERE id = $1`, [old.id]);
+          }
+        }
+        await logAdminActivity(db, auth.username, 'upload_media_multipart', 'media_asset', mediaId, originalFilename);
+        return json({ success: true, item: mapMediaRow(ins.rows[0]), url: accessUrl, mediaId }, 201);
+      }
+
+      if (method === 'POST' && path === '/api/admin/media/multipart/abort') {
+        const storageCfg = resolveNeonStorageConfig(env);
+        if (storageCfg.configured) {
+          const bodyRes = await parseBody();
+          if (bodyRes.ok) {
+            const storageKey = str(bodyRes.data.storageKey, 500);
+            const uploadId = str(bodyRes.data.uploadId, 300);
+            if (isValidStorageKey(storageKey) && uploadId) {
+              await neonAbortMultipartUpload(storageCfg, storageKey, uploadId).catch(() => {});
+            }
+          }
+        }
+        return json({ ok: true });
+      }
+
+      const mediaItemAdminMatch = path.match(/^\/api\/admin\/media\/([^/]+)$/);
+      if (method === 'PATCH' && mediaItemAdminMatch) {
+        const mediaId = decodeURIComponent(mediaItemAdminMatch[1]);
+        if (!UUID_RE.test(mediaId)) return json({ error: 'Invalid media id' }, 400);
+        const bodyRes = await parseBody();
+        if (!bodyRes.ok) return bodyRes.response;
+        const b = bodyRes.data;
+        const curRes = await db.query(`SELECT * FROM media_assets WHERE id = $1`, [mediaId]);
+        if (!curRes.rows.length) return json({ error: 'Media asset not found' }, 404);
+        const cur = curRes.rows[0];
+        const upd = await db.query(
+          `UPDATE media_assets SET title_fr=$1, title_ar=$2, entity_type=$3, entity_id=$4, is_public=$5, updated_at=NOW()
+           WHERE id=$6 RETURNING *`,
+          [
+            b.titleFr !== undefined ? str(b.titleFr, 240) : (cur.title_fr || ''),
+            b.titleAr !== undefined ? str(b.titleAr, 240) : (cur.title_ar || ''),
+            b.entityType !== undefined ? str(b.entityType, 40) : (cur.entity_type || ''),
+            b.entityId !== undefined ? str(b.entityId, 120) : (cur.entity_id || ''),
+            b.isPublic !== undefined ? Boolean(b.isPublic) : Boolean(cur.is_public),
+            mediaId
+          ]
+        );
+        return json({ success: true, item: mapMediaRow(upd.rows[0]) });
+      }
+
+      if (method === 'DELETE' && mediaItemAdminMatch) {
+        const mediaId = decodeURIComponent(mediaItemAdminMatch[1]);
+        if (!UUID_RE.test(mediaId)) return json({ error: 'Invalid media id' }, 400);
+        const mRes = await db.query(`SELECT * FROM media_assets WHERE id = $1`, [mediaId]);
+        if (!mRes.rows.length) return json({ error: 'Media asset not found' }, 404);
+        const m = mRes.rows[0];
+        if (m.driver === 's3') {
+          const storageCfg = resolveNeonStorageConfig(env);
+          if (storageCfg.configured) {
+            await neonDeleteObject(storageCfg, m.storage_key);
+          }
+        }
+        await db.query(`DELETE FROM media_assets WHERE id = $1`, [mediaId]);
+        await logAdminActivity(db, auth.username, 'delete_media', 'media_asset', mediaId, m.original_filename);
+        return json({ ok: true, mediaId });
       }
 
       if (path.startsWith('/api/admin/uploads')) {
         return json({
-          error: 'Le téléversement de vidéos par segments sur disque local n\'est pas disponible sur Cloudflare Pages. Configurez S3/R2 ou utilisez le serveur Node.js.',
-          code: 'LOCAL_STORAGE_UNAVAILABLE'
+          error: 'Utilisez les endpoints directs Neon Object Storage (/api/admin/media/presign ou /api/admin/media/multipart/init) sur Cloudflare Pages.',
+          code: 'USE_NEON_OBJECT_STORAGE'
         }, 501);
       }
     }
 
     /* ========================================================================
-       MEDIA STREAM / ATTACHMENT / PROOF (authorized S3/R2 redirect only on CF Pages)
+       PERMANENT MEDIA ASSET ROUTE (/api/media/asset/:mediaId) — Neon Object Storage
+       ======================================================================== */
+    const assetMatch = path.match(/^\/api\/media\/asset\/([^/]+)$/);
+    if (method === 'GET' && assetMatch) {
+      const mediaId = decodeURIComponent(assetMatch[1]);
+      if (!UUID_RE.test(mediaId)) return json({ error: 'Invalid media ID' }, 400);
+      const r = await db.query(`SELECT * FROM media_assets WHERE id = $1`, [mediaId]);
+      if (!r.rows.length) return json({ error: 'Media not found' }, 404);
+      const asset = r.rows[0];
+      const isPublicImage = Boolean(asset.is_public) && (asset.kind === 'cover' || asset.kind === 'thumbnail');
+
+      if (!isPublicImage) {
+        let authorized = false;
+        const { token: adminTok } = extractAdminToken(req);
+        if (adminTok.length >= 32) {
+          const aRes = await db.query(`SELECT username FROM admin_sessions WHERE token_hash = $1 AND expires_at > NOW()`, [hashToken(adminTok)]);
+          if (aRes.rows.length) authorized = true;
+        }
+        if (!authorized && asset.kind === 'proof') {
+          const stu = await getOptionalStudent(req, db);
+          if (stu) {
+            const own = await db.query(`SELECT id FROM course_orders WHERE proof_media_id = $1 AND student_id = $2 LIMIT 1`, [mediaId, stu.id]);
+            if (own.rows.length) authorized = true;
+          }
+        } else if (!authorized && asset.kind === 'video') {
+          const stu = await getOptionalStudent(req, db);
+          const partRes = await db.query(
+            `SELECT l.is_free_preview, l.is_hidden, m.is_hidden AS module_hidden, c.is_published, c.id AS course_id
+             FROM lesson_video_parts p
+             JOIN course_lessons l ON l.id = p.lesson_id
+             JOIN course_modules m ON m.id = l.module_id
+             JOIN courses c ON c.id = l.course_id
+             WHERE p.media_id = $1 LIMIT 1`,
+            [mediaId]
+          );
+          if (partRes.rows.length) {
+            const pr = partRes.rows[0];
+            if (pr.is_published && !pr.is_hidden && !pr.module_hidden) {
+              if (pr.is_free_preview) authorized = true;
+              else if (stu) {
+                const enRes = await db.query(
+                  `SELECT status, starts_at, expires_at FROM course_enrollments WHERE student_id = $1 AND course_id = $2 AND status = 'active' LIMIT 1`,
+                  [stu.id, pr.course_id]
+                );
+                if (enRes.rows.length) {
+                  const en = enRes.rows[0];
+                  const now = Date.now();
+                  if ((!en.starts_at || new Date(en.starts_at).getTime() <= now) && (!en.expires_at || new Date(en.expires_at).getTime() > now)) {
+                    authorized = true;
+                  }
+                }
+              }
+            }
+          }
+        }
+        if (!authorized) return json({ error: 'Access denied', code: 'MEDIA_ACCESS_DENIED' }, 403);
+      }
+
+      if (asset.driver === 's3') {
+        const storageCfg = resolveNeonStorageConfig(env);
+        if (!storageCfg.configured) return json({ error: 'Neon Object Storage is not configured', code: 'NEON_STORAGE_UNCONFIGURED' }, 503);
+        const disp = asset.kind === 'attachment' && asset.original_filename
+          ? `inline; filename="${sanitizeUploadFilename(asset.original_filename).replace(/"/g, '')}"`
+          : undefined;
+        const signed = presignNeonGetUrl(storageCfg, asset.storage_key, isPublicImage ? 3600 : 900, disp);
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: signed,
+            'Cache-Control': isPublicImage ? 'public, max-age=300' : 'private, no-store'
+          }
+        });
+      }
+      return json({
+        error: 'Ce fichier historique est sur le disque local Node.js. Re-téléversez-le dans Neon Object Storage.',
+        code: 'LEGACY_LOCAL_FILE'
+      }, 501);
+    }
+
+    /* ========================================================================
+       MEDIA STREAM / ATTACHMENT / PROOF (authorized Neon Object Storage redirect)
        ======================================================================== */
     const mediaMatch = path.match(/^\/api\/media\/(stream|attachment|proof)\/([^/]+)$/);
     if (method === 'GET' && mediaMatch) {
@@ -1762,34 +2184,32 @@ export async function onRequest(context: CFContext): Promise<Response> {
           );
           if (own.rows.length) authorized = true;
         }
-      } else if (!authorized && (kind === 'stream' || kind === 'attachment')) {
+      } else if (!authorized && kind === 'stream') {
         const stu = await getOptionalStudent(req, db);
-        if (kind === 'stream') {
-          const partRes = await db.query(
-            `SELECT l.is_free_preview, l.is_hidden, m.is_hidden AS module_hidden, c.is_published, c.id AS course_id
-             FROM lesson_video_parts p
-             JOIN course_lessons l ON l.id = p.lesson_id
-             JOIN course_modules m ON m.id = l.module_id
-             JOIN courses c ON c.id = l.course_id
-             WHERE p.media_id = $1 LIMIT 1`,
-            [mediaId]
-          );
-          if (partRes.rows.length) {
-            const pr = partRes.rows[0];
-            if (pr.is_published && !pr.is_hidden && !pr.module_hidden) {
-              if (pr.is_free_preview) {
-                authorized = true;
-              } else if (stu) {
-                const enRes = await db.query(
-                  `SELECT status, starts_at, expires_at FROM course_enrollments WHERE student_id = $1 AND course_id = $2 AND status = 'active' LIMIT 1`,
-                  [stu.id, pr.course_id]
-                );
-                if (enRes.rows.length) {
-                  const en = enRes.rows[0];
-                  const now = Date.now();
-                  if ((!en.starts_at || new Date(en.starts_at).getTime() <= now) && (!en.expires_at || new Date(en.expires_at).getTime() > now)) {
-                    authorized = true;
-                  }
+        const partRes = await db.query(
+          `SELECT l.is_free_preview, l.is_hidden, m.is_hidden AS module_hidden, c.is_published, c.id AS course_id
+           FROM lesson_video_parts p
+           JOIN course_lessons l ON l.id = p.lesson_id
+           JOIN course_modules m ON m.id = l.module_id
+           JOIN courses c ON c.id = l.course_id
+           WHERE p.media_id = $1 LIMIT 1`,
+          [mediaId]
+        );
+        if (partRes.rows.length) {
+          const pr = partRes.rows[0];
+          if (pr.is_published && !pr.is_hidden && !pr.module_hidden) {
+            if (pr.is_free_preview) {
+              authorized = true;
+            } else if (stu) {
+              const enRes = await db.query(
+                `SELECT status, starts_at, expires_at FROM course_enrollments WHERE student_id = $1 AND course_id = $2 AND status = 'active' LIMIT 1`,
+                [stu.id, pr.course_id]
+              );
+              if (enRes.rows.length) {
+                const en = enRes.rows[0];
+                const now = Date.now();
+                if ((!en.starts_at || new Date(en.starts_at).getTime() <= now) && (!en.expires_at || new Date(en.expires_at).getTime() > now)) {
+                  authorized = true;
                 }
               }
             }
@@ -1805,12 +2225,13 @@ export async function onRequest(context: CFContext): Promise<Response> {
       const r = await db.query(`SELECT driver, storage_key FROM media_assets WHERE id = $1 AND kind = $2`, [mediaId, expectedKind]);
       if (!r.rows.length) return json({ error: 'Media not found' }, 404);
       const asset = r.rows[0];
-      if (asset.driver === 's3' && isS3Configured(env)) {
-        return Response.redirect(presignS3GetUrl(env, asset.storage_key, kind === 'proof' ? 300 : 900), 302);
+      const storageCfg = resolveNeonStorageConfig(env);
+      if (asset.driver === 's3' && storageCfg.configured) {
+        return Response.redirect(presignNeonGetUrl(storageCfg, asset.storage_key, kind === 'proof' ? 300 : 900), 302);
       }
       return json({
-        error: 'Ce fichier est stocké localement sur le serveur Node.js et nécessite un stockage objet S3/R2 pour être servi depuis Cloudflare Pages.',
-        code: 'LOCAL_STORAGE_UNAVAILABLE'
+        error: 'Ce fichier n\'est pas disponible dans Neon Object Storage.',
+        code: 'NEON_STORAGE_UNAVAILABLE'
       }, 501);
     }
 
